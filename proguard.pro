@@ -23,6 +23,9 @@
 }
 
 # Lawnchair specific rules.
+-keepclasseswithmembernames class app.lawnchair.mochi.blur.MochiNativeBlur {
+    native <methods>;
+}
 -keep,allowshrinking,allowoptimization class app.lawnchair.LawnchairProto$* { *; }
 -keep,allowshrinking,allowoptimization class app.lawnchair.LawnchairApp { *; }
 -keep,allowshrinking,allowoptimization class app.lawnchair.LawnchairLauncher { *; }
