@@ -65,6 +65,8 @@ import app.lawnchair.mochi.widget.MochiCompanionState
 import app.lawnchair.mochi.widget.MochiMascotRenderer
 import app.lawnchair.theme.ExpressiveThemeOverrides
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
+import app.lawnchair.ui.theme.MochiExpressivePillBadge
+import app.lawnchair.ui.theme.mochiOmbreBorder
 import com.android.launcher3.R
 import kotlin.math.roundToInt
 
@@ -171,7 +173,9 @@ fun MochiStudioPreferences() {
     MochiPreferenceScaffold(label = stringResource(R.string.mochi_studio_title)) {
         // Hero card: Live Mochi Mascot preview & Rust engine badge
         Surface(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .mochiOmbreBorder(RoundedCornerShape(30.dp), width = 1.dp, alpha = 0.55f),
             shape = RoundedCornerShape(30.dp),
             color = MaterialTheme.colorScheme.primaryContainer,
         ) {
@@ -202,17 +206,11 @@ fun MochiStudioPreferences() {
                     } else {
                         stringResource(R.string.mochi_engine_fallback)
                     }
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.65f),
-                    ) {
-                        Text(
-                            text = "${stringResource(R.string.mochi_engine_status)}: $engineText",
-                            style = MaterialTheme.typography.labelSmall,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
+                    MochiExpressivePillBadge(
+                        text = "${stringResource(R.string.mochi_engine_status)}: $engineText",
+                        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    )
                 }
             }
         }

@@ -47,4 +47,21 @@
     <string name="mochi_mood_night">Sleeping soundly (Zzz)</string>
     <string name="mochi_licenses_note">Built on Lawnchair and AOSP Launcher3 under Apache License 2.0. See open-source licenses for attribution.</string>
     <string name="mochi_built_on_lawnchair">Built on Lawnchair</string>
+    <string name="mochi_quickswitch_active_badge">QuickSwitch Active</string>
+    <string name="mochi_quickswitch_fallback_badge">Fallback Mode (No QuickSwitch)</string>
+    <string name="mochi_quickswitch_card_title">QuickSwitch &amp; Recents Bridge</string>
+    <string name="mochi_quickswitch_active_summary">Mochi Launcher is handling system Recents gestures and expressive task cards.</string>
+    <string name="mochi_quickswitch_fallback_summary">Running in standard Launcher3 mode. Install via QuickSwitch / priv-app to enable system Recents.</string>
+    <string name="mochi_quickswitch_provider_label">Recents provider</string>
+    <string name="mochi_quickswitch_privilege_label">Install mode</string>
+    <string name="mochi_quickswitch_sdk_label">Android API</string>
+    <string name="mochi_quickswitch_state_bound">Bound to Mochi</string>
+    <string name="mochi_quickswitch_state_unbound">System default</string>
+    <string name="mochi_quickswitch_priv_system">Privileged (priv-app)</string>
+    <string name="mochi_quickswitch_priv_user">Standard (/data/app)</string>
+    <string name="mochi_quickswitch_sdk_ok">Compatible (API %1$d)</string>
+    <string name="mochi_quickswitch_sdk_unsupported">Incompatible (API %1$d)</string>
+    <string name="mochi_quickswitch_open_app_info">App info</string>
+    <string name="mochi_quickswitch_copy_cmd">Copy QuickSwitch cmd</string>
+    <string name="mochi_quickswitch_cmd_copied">QuickSwitch command copied</string>
 </resources>

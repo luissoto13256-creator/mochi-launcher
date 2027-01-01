@@ -47,4 +47,21 @@
     <string name="mochi_mood_night">Durmiendo tranquilo (Zzz)</string>
     <string name="mochi_licenses_note">Basado en Lawnchair y AOSP Launcher3 bajo licencia Apache 2.0. Consulta las licencias de código abierto para ver los créditos.</string>
     <string name="mochi_built_on_lawnchair">Desarrollado sobre Lawnchair</string>
+    <string name="mochi_quickswitch_active_badge">QuickSwitch Activo</string>
+    <string name="mochi_quickswitch_fallback_badge">Modo Fallback (Sin QuickSwitch)</string>
+    <string name="mochi_quickswitch_card_title">Puente QuickSwitch y Recientes</string>
+    <string name="mochi_quickswitch_active_summary">Mochi Launcher gestiona los gestos de Recientes del sistema y tarjetas expresivas.</string>
+    <string name="mochi_quickswitch_fallback_summary">Ejecutando en modo Launcher3 estándar. Instala vía QuickSwitch / priv-app para activar Recientes.</string>
+    <string name="mochi_quickswitch_provider_label">Proveedor de Recientes</string>
+    <string name="mochi_quickswitch_privilege_label">Modo de instalación</string>
+    <string name="mochi_quickswitch_sdk_label">API de Android</string>
+    <string name="mochi_quickswitch_state_bound">Vinculado a Mochi</string>
+    <string name="mochi_quickswitch_state_unbound">Sistema por defecto</string>
+    <string name="mochi_quickswitch_priv_system">Privilegiada (priv-app)</string>
+    <string name="mochi_quickswitch_priv_user">Estándar (/data/app)</string>
+    <string name="mochi_quickswitch_sdk_ok">Compatible (API %1$d)</string>
+    <string name="mochi_quickswitch_sdk_unsupported">Incompatible (API %1$d)</string>
+    <string name="mochi_quickswitch_open_app_info">Info de la app</string>
+    <string name="mochi_quickswitch_copy_cmd">Copiar comando QuickSwitch</string>
+    <string name="mochi_quickswitch_cmd_copied">Comando QuickSwitch copiado</string>
 </resources>

@@ -264,6 +264,25 @@ class LawnchairApp : LauncherApplication() {
         val isRecentsEnabled: Boolean get() = instance.recentsEnabled
 
         @JvmStatic
+        val isRecentsComponentBound: Boolean get() = instance.isRecentsComponent
+
+        @JvmStatic
+        val isSdkCompatibleWithQuickstep: Boolean get() = instance.compatible
+
+        @JvmStatic
+        val isPrivilegedSystemApp: Boolean
+            get() {
+                val appInfo = instance.applicationInfo
+                val isSystem = (appInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0 ||
+                    (appInfo.flags and android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
+                val sourceDir = appInfo.sourceDir.orEmpty()
+                return isSystem ||
+                    sourceDir.startsWith("/system/priv-app/") ||
+                    sourceDir.startsWith("/system_ext/priv-app/") ||
+                    sourceDir.startsWith("/product/priv-app/")
+            }
+
+        @JvmStatic
         val isAtleastT: Boolean get() = instance.isAtleastT
 
         @JvmStatic

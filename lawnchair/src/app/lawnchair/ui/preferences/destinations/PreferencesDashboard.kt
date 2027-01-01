@@ -217,17 +217,13 @@ fun PreferencesDashboard(
                 isSelected = currentRoute is Gestures,
             )
 
-            ExpandAndShrink(
-                visible = LawnchairApp.isRecentsEnabled || BuildConfig.DEBUG,
-            ) {
-                PreferenceCategory(
-                    label = stringResource(id = R.string.quickstep_label),
-                    description = stringResource(id = R.string.quickstep_description),
-                    iconResource = R.drawable.ic_quickstep,
-                    onNavigate = { onNavigate(Quickstep) },
-                    isSelected = currentRoute is Quickstep,
-                )
-            }
+            PreferenceCategory(
+                label = stringResource(id = R.string.quickstep_label),
+                description = stringResource(id = R.string.quickstep_description),
+                iconResource = R.drawable.ic_quickstep,
+                onNavigate = { onNavigate(Quickstep) },
+                isSelected = currentRoute is Quickstep,
+            )
 
             PreferenceCategory(
                 label = stringResource(R.string.backup_and_restore_label),

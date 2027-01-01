@@ -74,7 +74,7 @@ fun AnnouncementPreference() {
         liveInformation.announcements.filter { it.id !in dismissedAnnouncementIds }
     }
 
-    if (enabled && showAnnouncements && !endpoint.contains("lawnchair.app", ignoreCase = true)) {
+    if (enabled && showAnnouncements) {
         AnnouncementPreference(
             announcements = announcements,
             onDismiss = { announcement ->

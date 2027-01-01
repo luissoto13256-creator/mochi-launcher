@@ -20,6 +20,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,12 +28,14 @@ import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import app.lawnchair.ui.preferences.components.layout.PreferenceTemplate
 import app.lawnchair.ui.theme.LawnchairTheme
+import app.lawnchair.ui.theme.mochiOmbreBorder
 import app.lawnchair.ui.util.preview.PreviewLawnchair
 import com.android.launcher3.R
 import com.android.launcher3.util.MSDLPlayerWrapper
@@ -48,6 +51,7 @@ fun PreferenceCategory(
     description: String? = null,
 ) {
     val mMSDLPlayerWrapper = MSDLPlayerWrapper.INSTANCE.get(LocalContext.current)
+    val iconShape = RoundedCornerShape(12.dp)
     PreferenceTemplate(
         title = {
             Text(
@@ -63,13 +67,29 @@ fun PreferenceCategory(
         startWidget = {
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.size(32.dp),
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(iconShape)
+                    .background(
+                        if (isSelected) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                        },
+                    )
+                    .then(
+                        if (isSelected) Modifier.mochiOmbreBorder(iconShape, width = 1.dp, alpha = 0.7f) else Modifier,
+                    ),
             ) {
                 Icon(
                     painter = painterResource(id = iconResource),
                     contentDescription = null,
-                    modifier = Modifier.size(24.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                    tint = if (isSelected) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.primary
+                    },
                 )
             }
         },
