@@ -97,7 +97,7 @@ jobs:
           NEW_PACKAGE="$("$AAPT" dump badging "$APK" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")"
           OLD_VERSION_CODE="$("$AAPT" dump badging "$OLD_APK" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p")"
           NEW_VERSION_CODE="$("$AAPT" dump badging "$APK" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p")"
-          NEW_CERT="$("$APKSIGNER" verify --print-certs "$APK" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+          "$APKSIGNER" verify "$APK"
 
           if [ -z "$OLD_PACKAGE" ] || [ -z "$NEW_PACKAGE" ] || [ "$OLD_PACKAGE" != "$NEW_PACKAGE" ]; then
             echo "Package ID changed: $OLD_PACKAGE -> $NEW_PACKAGE" >&2
@@ -107,11 +107,7 @@ jobs:
             echo "Version code must increase: $OLD_VERSION_CODE -> $NEW_VERSION_CODE" >&2
             exit 1
           fi
-          if [ -z "$NEW_CERT" ]; then
-            echo "Release APK is unsigned or its certificate could not be read." >&2
-            exit 1
-          fi
-          echo "Release certificate SHA-256: $NEW_CERT"
+          echo "Release APK signature verified."
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
