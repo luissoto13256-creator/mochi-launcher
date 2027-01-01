@@ -34,13 +34,12 @@ git submodule update --init --recursive
   debug key or replace the existing signing certificate.
 - Version codes start after the published Lawnchair 16-derived code and increment by CI run.
 - Tags matching `v*` build and publish the signed APK.
-- The root QuickSwitch payload is not yet packaged as a flashable Magisk/KernelSU module; the
-  permission allowlist is only a system-image integration aid until tested on a supported device.
+- QuickSwitch privileged integration is explicitly excluded from this distribution. Do not add a
+  Magisk/KernelSU module, system permission allowlist, or privileged installation steps.
 - Verify the release APK and update path on a device before calling it stable.
 
 ## Remaining device-only verification
 
-- Test QuickSwitch on a supported rooted Android build.
 - Test fallback launcher and Recents gestures without root.
 - Profile Liquid Glass, power-save degradation, and lifecycle suspension.
 - Verify upgrade installation and data preservation from the last published APK.

@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**Un launcher Android de alto rendimiento con QuickSwitch nativo y Liquid Glass.**
+**Un launcher Android de alto rendimiento con Liquid Glass.**
 
 [![Build & Release](https://img.shields.io/github/actions/workflow/status/luissoto13256-creator/mochi-launcher/build-release.yml?style=flat-square&logo=github)](https://github.com/luissoto13256-creator/mochi-launcher/actions)
 [![Latest Release](https://img.shields.io/github/v/release/luissoto13256-creator/mochi-launcher?style=flat-square&color=blue)](https://github.com/luissoto13256-creator/mochi-launcher/releases)
@@ -20,7 +20,7 @@ Material You y Quickstep. La rama `kawaii-main` agrega:
 - Material 3 Expressive, tonos Monet y presets Mochi.
 - Liquid Glass con Dual Kawase, refraccion SDF y degradacion energetica.
 - Sticker mode, mascota Mochi, spring physics, particulas y audio opcional.
-- Modo APK convencional sin root y modo QuickSwitch privilegiado con root.
+- APK convencional sin root; la integración QuickSwitch privilegiada queda fuera.
 - Actualizaciones desde GitHub Releases y firma persistente en CI.
 
 ## Instalacion
@@ -31,12 +31,8 @@ Descarga el APK debug o release desde
 [GitHub Releases](https://github.com/luissoto13256-creator/mochi-launcher/releases).
 Instala el APK normal y utiliza el fallback Launcher3/Quickstep disponible en el dispositivo.
 
-### QuickSwitch privilegiado
-
-QuickSwitch depende de soporte del framework y de permisos privilegiados. La integracion root
-esta en validacion; por ahora no se publica un ZIP flasheable de Magisk/KernelSU. No instales el
-APK como aplicacion de sistema manualmente ni otorgues permisos privilegiados sin una imagen
-compatible y pruebas especificas para el dispositivo.
+Esta distribución no incluye un módulo QuickSwitch, permisos privilegiados ni instalación de
+sistema. No requiere root.
 
 ## Compilacion
 
