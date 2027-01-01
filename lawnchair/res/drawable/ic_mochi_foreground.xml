@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Subtle shadow -->
+    <path
+        android:fillColor="#E2B8C6"
+        android:fillAlpha="0.45"
+        android:pathData="M54,74m-24,0a24,5 0,1 0,48 0a24,5 0,1 0,-48 0" />
+    <!-- Mochi body -->
+    <path
+        android:fillColor="#FFF8F4"
+        android:strokeColor="#F4B6C2"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M29,60C29,43 40,33 54,33C68,33 79,43 79,60C79,70 70,74 54,74C38,74 29,70 29,60Z" />
+    <!-- Top highlight -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.7"
+        android:pathData="M43,39C48,36.5 55,36.5 59,39C54,40.5 47,40.5 43,39Z" />
+    <!-- Blush cheeks -->
+    <path
+        android:fillColor="#FFB7C5"
+        android:fillAlpha="0.75"
+        android:pathData="M39,60m-4.5,0a4.5,2.8 0,1 0,9 0a4.5,2.8 0,1 0,-9 0" />
+    <path
+        android:fillColor="#FFB7C5"
+        android:fillAlpha="0.75"
+        android:pathData="M69,60m-4.5,0a4.5,2.8 0,1 0,9 0a4.5,2.8 0,1 0,-9 0" />
+    <!-- Eyes -->
+    <path
+        android:fillColor="#4A3F4B"
+        android:pathData="M44.5,54m-2.7,0a2.7,3.1 0,1 0,5.4 0a2.7,3.1 0,1 0,-5.4 0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M43.6,52.8m-1,0a1,1 0,1 0,2 0a1,1 0,1 0,-2 0" />
+    <path
+        android:fillColor="#4A3F4B"
+        android:pathData="M63.5,54m-2.7,0a2.7,3.1 0,1 0,5.4 0a2.7,3.1 0,1 0,-5.4 0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M62.6,52.8m-1,0a1,1 0,1 0,2 0a1,1 0,1 0,-2 0" />
+    <!-- Cute smile -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#4A3F4B"
+        android:strokeWidth="2.1"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M49.5,58.8C50.7,61 52.8,61 54,58.8C55.2,61 57.3,61 58.5,58.8" />
+    <!-- Small matcha leaf on top -->
+    <path
+        android:fillColor="#8FD9B6"
+        android:pathData="M54,34C54,28 59,25 63,27C62,31.5 58,34 54,34Z" />
+</vector>

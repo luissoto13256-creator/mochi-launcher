@@ -1,0 +1,43 @@
+Mochi Launcher (Lawnchair Kawaii Edition)
+Copyright 2026 Mochi Launcher Contributors
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+================================================================================
+THIRD-PARTY ATTRIBUTIONS
+================================================================================
+
+This product is a derivative fork of Lawnchair and includes software developed
+by the following projects under the Apache License, Version 2.0:
+
+1. Lawnchair
+   Copyright Lawnchair Contributors
+   https://github.com/LawnchairLauncher/lawnchair
+
+2. Android Open Source Project (Launcher3 / SystemUI)
+   Copyright The Android Open Source Project
+   https://android.googlesource.com/platform/packages/apps/Launcher3/
+
+3. Mochi Launcher Additions (Apache License 2.0)
+   - Reassigned application IDs (com.proyecto.mochilauncher)
+   - Material 3 Expressive visual overrides & optional kawaii pastel presets
+     (Sakura Cream, Matcha Latte, Blueberry Milk, Lavender Mist)
+   - Google Sans Flex variable font roundness (ROND) expressiveness
+   - Native Rust NDK/JNI module (native/mochi_blur_rs) for Dual Kawase blur,
+     Gaussian blur, Liquid Glass optical refraction/chromatic aberration, and
+     alpha-channel sticker outlines
+   - Event-driven Mochi companion mascot widget (battery, charging, night mode)
+   - LruCache-backed Sticker Mode icon processor
+   - Spring physics helpers, celebratory folder merge particles, and optional
+     synthesized micro-sound effects (pop/chime)
+   - Mochi Studio Compose settings screen & universal blur helpers

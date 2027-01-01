@@ -1,0 +1,37 @@
+name: Crowdin Download
+
+on:
+  schedule:
+    - cron: '0 0 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+
+  synchronize-with-crowdin:
+    name: Download translations from Crowdin
+    if: github.repository_owner == 'LawnchairLauncher'
+    runs-on: ubuntu-latest
+    steps:
+
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: Download translations
+      uses: crowdin/github-action@c056ce8775da27bb0648edc1b2164349b2a25cc0 # v3.6.1
+      with:
+        upload_translations: false
+        upload_sources: false
+        download_translations: true
+        localization_branch_name: 16-dev-localization
+        create_pull_request: true
+        base_url: 'https://lawnchair.crowdin.com'
+      env:
+        GITHUB_TOKEN: ${{ secrets.LAWNCHAIR_BOT_TOKEN }}
+        CROWDIN_PROJECT_ID: ${{ secrets.CROWDIN_PROJECT_ID }}
+        CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
