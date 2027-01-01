@@ -81,9 +81,11 @@ class FontManager @Inject constructor(
                 }
             }
 
-            val gsfAxes = GoogleSansFlexVariableFont.axesFor(fontFamily)
+            val roundness = app.lawnchair.mochi.MochiPreferences.getInstance(context).fontRoundness.value.toFloat()
+            val gsfAxes = GoogleSansFlexVariableFont.axesFor(fontFamily, roundness)
             if (gsfAxes != null) {
-                val font = variableFonts.getOrPut(fontFamily!!) {
+                val cacheKey = "$fontFamily|${roundness.toInt()}"
+                val font = variableFonts.getOrPut(cacheKey) {
                     fontCache.googleSansFlexVariable(gsfAxes)
                 }
                 applyFont(textView, font)

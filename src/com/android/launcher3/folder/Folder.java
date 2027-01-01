@@ -338,12 +338,22 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         final DeviceProfile dp = mActivityContext.getDeviceProfile();
         final int paddingLeftRight = dp.folderContentPaddingLeftRight;
 
-        mBackground = DrawableTokens.RoundRectFolder.resolve(getContext());
-        // LC: Glass backgrounds find the window to blur through the callback.
-        mBackground.setCallback(this);
-        mBackground.setColor(LawnchairUtilsKt.resolveFolderBackgroundColor(getContext()));
-        var alpha = LawnchairUtilsKt.getFolderBackgroundAlpha(getContext());
-        mBackground.setAlpha(alpha);
+        boolean mochiBlur = app.lawnchair.mochi.MochiPreferences.getInstance(getContext())
+                .getUniversalBlurEnabled().getValue();
+        if (mochiBlur) {
+            boolean isDark = app.lawnchair.mochi.blur.MochiGlassRenderer.isDarkTheme(getContext());
+            mBackground = app.lawnchair.mochi.blur.MochiGlassRenderer
+                    .createGlassDrawable(getContext(), isDark, 30f, true, false);
+            // LC: Glass backgrounds find the window to blur through the callback.
+            mBackground.setCallback(this);
+        } else {
+            mBackground = DrawableTokens.RoundRectFolder.resolve(getContext());
+            // LC: Glass backgrounds find the window to blur through the callback.
+            mBackground.setCallback(this);
+            mBackground.setColor(LawnchairUtilsKt.resolveFolderBackgroundColor(getContext()));
+            var alpha = LawnchairUtilsKt.getFolderBackgroundAlpha(getContext());
+            mBackground.setAlpha(alpha);
+        }
 
         mContent = findViewById(R.id.folder_content);
         mContent.setPadding(paddingLeftRight, dp.folderContentPaddingTop, paddingLeftRight, 0);
@@ -957,6 +967,12 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
                 getSingleFrameMs(getContext()), animatorSet.getTotalDuration()));
         animatorSet.start();
 
+        // Mochi Launcher: bouncy spatial spring settle on the outer Folder container.
+        if (app.lawnchair.mochi.MochiPreferences.getInstance(getContext())
+                .getSpringPhysicsEnabled().getValue()) {
+            app.lawnchair.mochi.physics.MochiSpringPhysics.INSTANCE
+                    .animateFolderOpen(this, getPivotX(), getPivotY(), 0.88f);
+        }
 
         // Make sure the folder picks up the last drag move even if the finger doesn't move.
         if (mActivityContext.getDragController().isDragging()) {

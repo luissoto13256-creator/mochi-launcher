@@ -108,7 +108,9 @@ public class SpringRelativeLayout extends RelativeLayout {
         @NonNull @Override
         protected EdgeEffect createEdgeEffect(RecyclerView view, int direction) {
             if (direction == DIRECTION_TOP) {
-                return new EdgeEffectProxy(getContext(), mEdgeGlowTop);
+                return new EdgeEffectProxy(getContext(), mEdgeGlowTop, view, 1f);
+            } else if (direction == DIRECTION_BOTTOM) {
+                return new EdgeEffectProxy(getContext(), mEdgeGlowBottom, view, -1f);
             }
             return super.createEdgeEffect(view, direction);
         }
@@ -117,10 +119,16 @@ public class SpringRelativeLayout extends RelativeLayout {
     private class EdgeEffectProxy extends EdgeEffect {
 
         private final EdgeEffect mParent;
+        private final RecyclerView mTargetView;
+        private final float mDirectionSign;
+        private float mAccumulatedPullPx;
 
-        EdgeEffectProxy(Context context, EdgeEffect parent) {
+        EdgeEffectProxy(Context context, EdgeEffect parent, RecyclerView targetView,
+                float directionSign) {
             super(context);
             mParent = parent;
+            mTargetView = targetView;
+            mDirectionSign = directionSign;
         }
 
         @Override
@@ -137,24 +145,38 @@ public class SpringRelativeLayout extends RelativeLayout {
         @Override
         public void onAbsorb(int velocity) {
             mParent.onAbsorb(velocity);
+            float density = getResources().getDisplayMetrics().density;
+            float maxOffset = 28f * density;
+            float offset = Math.min(Math.abs(velocity) * 0.012f, maxOffset) * mDirectionSign;
+            app.lawnchair.mochi.physics.MochiSpringPhysics.INSTANCE
+                    .animateOverscrollBounce(mTargetView, offset);
             invalidateParentScrollEffect();
         }
 
         @Override
         public void onPull(float deltaDistance) {
             mParent.onPull(deltaDistance);
+            mAccumulatedPullPx += deltaDistance * mTargetView.getHeight() * 0.12f;
             invalidateParentScrollEffect();
         }
 
         @Override
         public void onPull(float deltaDistance, float displacement) {
             mParent.onPull(deltaDistance, displacement);
+            mAccumulatedPullPx += deltaDistance * mTargetView.getHeight() * 0.12f;
             invalidateParentScrollEffect();
         }
 
         @Override
         public void onRelease() {
             mParent.onRelease();
+            if (Math.abs(mAccumulatedPullPx) > 1f) {
+                float density = getResources().getDisplayMetrics().density;
+                float clamped = Math.min(Math.abs(mAccumulatedPullPx), 28f * density) * mDirectionSign;
+                app.lawnchair.mochi.physics.MochiSpringPhysics.INSTANCE
+                        .animateOverscrollBounce(mTargetView, clamped);
+                mAccumulatedPullPx = 0f;
+            }
             invalidateParentScrollEffect();
         }
 

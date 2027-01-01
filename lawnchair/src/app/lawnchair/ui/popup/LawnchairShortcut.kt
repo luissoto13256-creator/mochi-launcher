@@ -253,7 +253,7 @@ class LawnchairShortcut {
             val launcherApps = context.getSystemService(LauncherApps::class.java) ?: return
             val appInfo = launcherApps.getApplicationInfo(packageName, 0, mItemInfo.user)
             val appLabel = context.packageManager.getApplicationLabel(appInfo)
-            AlertDialog.Builder(context)
+            val dialog = AlertDialog.Builder(context)
                 .setIcon(R.drawable.ic_hourglass_top)
                 .setTitle(context.getString(R.string.pause_apps_dialog_title, appLabel))
                 .setMessage(context.getString(R.string.pause_apps_dialog_message, appLabel))
@@ -278,7 +278,12 @@ class LawnchairShortcut {
                         Log.e("LawnchairShortcut", "Failed to pause app", e)
                     }
                 }
-                .show()
+                .create()
+            dialog.show()
+            app.lawnchair.mochi.blur.MochiGlassRenderer.applyToDialog(
+                dialog,
+                app.lawnchair.mochi.blur.MochiGlassRenderer.isDarkTheme(context),
+            )
             AbstractFloatingView.closeAllOpenViews(mTarget)
         }
     }

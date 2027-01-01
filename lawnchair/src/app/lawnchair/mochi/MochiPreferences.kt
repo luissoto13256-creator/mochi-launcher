@@ -91,6 +91,10 @@ class MochiPreferences private constructor(context: Context) {
     private val _fontRoundness = MutableStateFlow(prefs.getInt(KEY_FONT_ROUNDNESS, DEFAULT_FONT_ROUNDNESS))
     val fontRoundness: StateFlow<Int> = _fontRoundness.asStateFlow()
 
+    init {
+        app.lawnchair.font.GoogleSansFlexVariableFont.defaultRoundness = _fontRoundness.value.toFloat()
+    }
+
     private val _universalBlurEnabled = MutableStateFlow(prefs.getBoolean(KEY_UNIVERSAL_BLUR, true))
     val universalBlurEnabled: StateFlow<Boolean> = _universalBlurEnabled.asStateFlow()
 
@@ -122,6 +126,14 @@ class MochiPreferences private constructor(context: Context) {
     private val _soundEffectsEnabled = MutableStateFlow(prefs.getBoolean(KEY_SOUNDS, false))
     val soundEffectsEnabled: StateFlow<Boolean> = _soundEffectsEnabled.asStateFlow()
 
+    fun registerListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+    }
+
+    fun unregisterListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs.unregisterOnSharedPreferenceChangeListener(listener)
+    }
+
     fun setColorPreset(preset: MochiColorPreset) {
         prefs.edit().putString(KEY_COLOR_PRESET, preset.id).apply()
         _colorPreset.value = preset
@@ -131,6 +143,7 @@ class MochiPreferences private constructor(context: Context) {
         val clamped = value.coerceIn(0, 100)
         prefs.edit().putInt(KEY_FONT_ROUNDNESS, clamped).apply()
         _fontRoundness.value = clamped
+        app.lawnchair.font.GoogleSansFlexVariableFont.defaultRoundness = clamped.toFloat()
     }
 
     fun setUniversalBlurEnabled(enabled: Boolean) {

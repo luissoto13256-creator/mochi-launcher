@@ -205,7 +205,27 @@ public class Hotseat extends FrameLayout implements Insettable {
     }
 
     private void setUpBackground() {
-        if(!preferenceManager.getHotseatBG().get()) return;
+        // Mochi Launcher: floating translucent pill dock with adaptive sw600dp/sw720dp radii.
+        boolean mochiBlur = app.lawnchair.mochi.MochiPreferences.getInstance(getContext())
+                .getUniversalBlurEnabled().getValue();
+        boolean customBg = preferenceManager.getHotseatBG().get();
+        if (!customBg && !mochiBlur) {
+            setBackground(null);
+            return;
+        }
+        if (mochiBlur && !customBg) {
+            boolean isDark = app.lawnchair.mochi.blur.MochiGlassRenderer.isDarkTheme(getContext());
+            float adaptiveRadiusDp = app.lawnchair.views.FloatingDockView.Companion
+                    .computeAdaptiveCornerRadiusDp(getContext());
+            GradientDrawable glass = app.lawnchair.mochi.blur.MochiGlassRenderer
+                    .createGlassDrawable(getContext(), isDark, adaptiveRadiusDp, false, true);
+            glass.setCallback(this);
+            float density = getResources().getDisplayMetrics().density;
+            int padH = Math.round(12f * density);
+            int padV = Math.round(6f * density);
+            setBackground(new InsetDrawable(glass, padH, padV, padH, padV));
+            return;
+        }
         // LC: Glass when Glass & blur is on for the dock, otherwise the flat custom background.
         GradientDrawable background = BlurTokens.DockBackground.resolve(getContext());
 
@@ -220,6 +240,10 @@ public class Hotseat extends FrameLayout implements Insettable {
         int insetVerticalBottom = preferenceManager.getHotseatBGVerticalInsetBottom().get();
         float cornerRadiusDp = PreferenceCacheExtensionsKt.firstCached(
                 preferenceManager2.getHotseatBackgroundCornerRadius());
+        if (mochiBlur) {
+            cornerRadiusDp = Math.max(cornerRadiusDp,
+                    app.lawnchair.views.FloatingDockView.Companion.computeAdaptiveCornerRadiusDp(getContext()));
+        }
         float cornerRadius = TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_DIP,
                 cornerRadiusDp,

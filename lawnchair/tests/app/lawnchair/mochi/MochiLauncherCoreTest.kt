@@ -68,4 +68,58 @@ class MochiLauncherCoreTest {
         assertEquals(5, points.size)
         assertTrue("leftmost icon should be left of rightmost icon", points.first().x < points.last().x)
     }
+
+    @Test
+    fun pastelPresets_meetWcagAaContrast() {
+        for (preset in listOf(
+            MochiColorPreset.SAKURA_CREAM,
+            MochiColorPreset.MATCHA_LATTE,
+            MochiColorPreset.BLUEBERRY_MILK,
+            MochiColorPreset.LAVENDER_MIST,
+        )) {
+            for (isDark in listOf(false, true)) {
+                val scheme = ExpressiveThemeOverrides.colorSchemeForPreset(preset, isDark = isDark)!!
+                val label = "${preset.id} (dark=$isDark)"
+                assertTrue(
+                    "$label onPrimary/primary",
+                    ExpressiveThemeOverrides.contrastRatio(scheme.onPrimary, scheme.primary) >= 4.5f,
+                )
+                assertTrue(
+                    "$label onSecondary/secondary",
+                    ExpressiveThemeOverrides.contrastRatio(scheme.onSecondary, scheme.secondary) >= 4.5f,
+                )
+                assertTrue(
+                    "$label onTertiary/tertiary",
+                    ExpressiveThemeOverrides.contrastRatio(scheme.onTertiary, scheme.tertiary) >= 4.5f,
+                )
+                assertTrue(
+                    "$label onSurface/surface",
+                    ExpressiveThemeOverrides.contrastRatio(scheme.onSurface, scheme.surface) >= 4.5f,
+                )
+                assertTrue(
+                    "$label onSurfaceVariant/surfaceContainer",
+                    ExpressiveThemeOverrides.contrastRatio(scheme.onSurfaceVariant, scheme.surfaceContainer) >= 4.5f,
+                )
+                assertTrue(
+                    "$label primary/surfaceContainer",
+                    ExpressiveThemeOverrides.contrastRatio(scheme.primary, scheme.surfaceContainer) >= 4.5f,
+                )
+            }
+        }
+    }
+
+    @Test
+    fun variableFontAxes_respectMochiRoundness() {
+        val axesDefault = app.lawnchair.font.GoogleSansFlexVariableFont.axesFor("variable-title-large")
+        assertNotNull(axesDefault)
+        assertEquals(80f, axesDefault!![app.lawnchair.font.FontAxes.ROUNDNESS]!!, 0.01f)
+
+        val axesCustom = app.lawnchair.font.GoogleSansFlexVariableFont.axesFor("variable-body-medium", 65f)
+        assertNotNull(axesCustom)
+        assertEquals(65f, axesCustom!![app.lawnchair.font.FontAxes.ROUNDNESS]!!, 0.01f)
+
+        val axesClamped = app.lawnchair.font.GoogleSansFlexVariableFont.axesFor("variable-label-large", 150f)
+        assertNotNull(axesClamped)
+        assertEquals(100f, axesClamped!![app.lawnchair.font.FontAxes.ROUNDNESS]!!, 0.01f)
+    }
 }

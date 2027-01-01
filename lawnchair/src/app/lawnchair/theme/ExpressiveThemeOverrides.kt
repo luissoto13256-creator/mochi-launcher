@@ -132,15 +132,15 @@ object ExpressiveThemeOverrides {
             )
         } else {
             lightColorScheme(
-                primary = p.copy(red = (p.red * 0.62f), green = (p.green * 0.56f), blue = (p.blue * 0.60f)),
+                primary = darkenForLightAA(p),
                 onPrimary = Color.White,
                 primaryContainer = p.copy(alpha = 0.45f),
                 onPrimaryContainer = Color(0xFF3A2932),
-                secondary = s.copy(red = (s.red * 0.58f), green = (s.green * 0.58f), blue = (s.blue * 0.62f)),
+                secondary = darkenForLightAA(s),
                 onSecondary = Color.White,
                 secondaryContainer = s.copy(alpha = 0.48f),
                 onSecondaryContainer = Color(0xFF2F2A36),
-                tertiary = t.copy(red = (t.red * 0.62f), green = (t.green * 0.58f), blue = (t.blue * 0.56f)),
+                tertiary = darkenForLightAA(t),
                 onTertiary = Color.White,
                 tertiaryContainer = t.copy(alpha = 0.48f),
                 onTertiaryContainer = Color(0xFF382C26),
@@ -159,5 +159,48 @@ object ExpressiveThemeOverrides {
                 outlineVariant = Color(0xFFD9CBD6),
             )
         }
+    }
+
+    /** Relative WCAG 2.1 contrast ratio between two opaque colors (range 1.0..21.0). */
+    fun contrastRatio(foreground: Color, background: Color): Float {
+        val l1 = relativeLuminance(foreground)
+        val l2 = relativeLuminance(background)
+        val lighter = maxOf(l1, l2)
+        val darker = minOf(l1, l2)
+        return ((lighter + 0.05) / (darker + 0.05)).toFloat()
+    }
+
+    private fun relativeLuminance(color: Color): Double {
+        fun lin(c: Float): Double = if (c <= 0.04045f) c / 12.92 else Math.pow((c + 0.055) / 1.055, 2.4)
+        return 0.2126 * lin(color.red) + 0.7152 * lin(color.green) + 0.0722 * lin(color.blue)
+    }
+
+    /**
+     * Scales a light pastel accent down evenly until it satisfies WCAG AA (>= 4.6:1)
+     * against both pure white button labels and the light `surfaceContainer` (`#F6ECF1`).
+     */
+    private fun darkenForLightAA(color: Color): Color {
+        val surfaceContainer = Color(0xFFF6ECF1)
+        var factor = 0.60f
+        while (factor > 0.25f) {
+            val candidate = Color(
+                red = color.red * factor,
+                green = color.green * factor,
+                blue = color.blue * factor,
+                alpha = 1f,
+            )
+            if (contrastRatio(Color.White, candidate) >= 4.6f &&
+                contrastRatio(candidate, surfaceContainer) >= 4.6f
+            ) {
+                return candidate
+            }
+            factor -= 0.02f
+        }
+        return Color(
+            red = color.red * 0.25f,
+            green = color.green * 0.25f,
+            blue = color.blue * 0.25f,
+            alpha = 1f,
+        )
     }
 }

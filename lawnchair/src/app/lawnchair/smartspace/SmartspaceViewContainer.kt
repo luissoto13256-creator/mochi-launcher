@@ -26,6 +26,14 @@ class SmartspaceViewContainer @JvmOverloads constructor(
 
     private val longPressHelper = CheckLongPressHelper(this) { performLongClick() }
     private val smartspaceView: View
+    private val companionView: app.lawnchair.mochi.widget.MochiCompanionView?
+    private val baseRightPadding: Int
+    private val companionReservePx: Int
+    private val mochiPrefListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == "mochi_companion_enabled") {
+            post { updateCompanionVisibility() }
+        }
+    }
 
     init {
         val inflater = LayoutInflater.from(context)
@@ -33,13 +41,56 @@ class SmartspaceViewContainer @JvmOverloads constructor(
         smartspaceView.previewMode = previewMode
         val dp = InvariantDeviceProfile.INSTANCE.get(context).getDeviceProfile(context)
         val leftPadding = dp.widgetPadding.left
-        val rightPadding = dp.widgetPadding.right
-        smartspaceView.setPadding(leftPadding, top, rightPadding, bottom)
+        baseRightPadding = dp.widgetPadding.right
+        val density = resources.displayMetrics.density
+        val companionSizePx = (44f * density).toInt()
+        companionReservePx = companionSizePx + (8f * density).toInt()
+        smartspaceView.setPadding(leftPadding, top, baseRightPadding, bottom)
         setOnLongClickListener {
             openOptions()
             true
         }
         addView(smartspaceView)
+
+        if (!previewMode) {
+            companionView = app.lawnchair.mochi.widget.MochiCompanionView(context).apply {
+                contentDescription = context.getString(R.string.mochi_widget_label)
+                layoutParams = LayoutParams(
+                    companionSizePx,
+                    companionSizePx,
+                    android.view.Gravity.END or android.view.Gravity.CENTER_VERTICAL,
+                ).apply {
+                    marginEnd = baseRightPadding
+                }
+            }
+            addView(companionView)
+            updateCompanionVisibility()
+        } else {
+            companionView = null
+        }
+    }
+
+    private fun updateCompanionVisibility() {
+        val view = companionView ?: return
+        val enabled = app.lawnchair.mochi.MochiPreferences.getInstance(context).companionEnabled.value
+        view.visibility = if (enabled) VISIBLE else GONE
+        val rightPad = if (enabled) baseRightPadding + companionReservePx else baseRightPadding
+        smartspaceView.setPadding(smartspaceView.paddingLeft, smartspaceView.paddingTop, rightPad, smartspaceView.paddingBottom)
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (companionView != null) {
+            app.lawnchair.mochi.MochiPreferences.getInstance(context).registerListener(mochiPrefListener)
+            updateCompanionVisibility()
+        }
+    }
+
+    override fun onDetachedFromWindow() {
+        if (companionView != null) {
+            app.lawnchair.mochi.MochiPreferences.getInstance(context).unregisterListener(mochiPrefListener)
+        }
+        super.onDetachedFromWindow()
     }
 
     private fun openOptions() {

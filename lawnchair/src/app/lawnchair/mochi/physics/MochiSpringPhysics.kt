@@ -65,9 +65,10 @@ object MochiSpringPhysics {
         }
     }
 
-    fun animateFolderOpen(view: View, originX: Float, originY: Float) {
+    @JvmOverloads
+    fun animateFolderOpen(view: View, originX: Float, originY: Float, fromScale: Float = 0.72f) {
         view.pivotX = originX
         view.pivotY = originY
-        animatePopScale(view, fromScale = 0.72f, toScale = 1f)
+        animatePopScale(view, fromScale = fromScale, toScale = 1f)
     }
 }

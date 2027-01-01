@@ -105,6 +105,7 @@ object MochiMascotRenderer {
     private val sweatPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = 0xFF90D5FF.toInt() }
     private val hatPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = 0xFFB8C0FF.toInt() }
     private val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = 0xB3FFFFFF.toInt() }
+    private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x45E2B8C6 }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = 0xFF7B6E82.toInt()
         textAlign = Paint.Align.CENTER
@@ -127,7 +128,6 @@ object MochiMascotRenderer {
         val mood = state.mood
 
         // Soft shadow
-        val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x45E2B8C6 }
         canvas.drawOval(RectF(22f, 75f, 78f, 84f), shadowPaint)
 
         // Mochi body path
@@ -267,6 +267,8 @@ class MochiCompanionView @JvmOverloads constructor(
             }
         }
 
+    var onVisibilityPreferenceChanged: ((Boolean) -> Unit)? = null
+
     private var registered = false
 
     private val eventReceiver = object : BroadcastReceiver() {
@@ -274,12 +276,21 @@ class MochiCompanionView @JvmOverloads constructor(
             when (intent.action) {
                 Intent.ACTION_SCREEN_OFF -> visibility = GONE
                 Intent.ACTION_SCREEN_ON -> {
-                    visibility = if (MochiPreferences.getInstance(ctx).companionEnabled.value) VISIBLE else GONE
+                    syncVisibilityFromPrefs()
                     refreshFromSystem()
                 }
                 else -> refreshFromSystem()
             }
         }
+    }
+
+    fun syncVisibilityFromPrefs() {
+        val enabled = MochiPreferences.getInstance(context).companionEnabled.value
+        val next = if (enabled) VISIBLE else GONE
+        if (visibility != next) {
+            visibility = next
+        }
+        onVisibilityPreferenceChanged?.invoke(enabled)
     }
 
     fun refreshFromSystem() {
@@ -297,9 +308,15 @@ class MochiCompanionView @JvmOverloads constructor(
                 addAction(Intent.ACTION_SCREEN_OFF)
                 addAction(Intent.ACTION_SCREEN_ON)
             }
-            context.registerReceiver(eventReceiver, filter)
+            androidx.core.content.ContextCompat.registerReceiver(
+                context,
+                eventReceiver,
+                filter,
+                androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
             registered = true
         }
+        syncVisibilityFromPrefs()
         refreshFromSystem()
     }
 

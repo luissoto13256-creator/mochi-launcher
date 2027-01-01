@@ -2247,6 +2247,10 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                 fi.getFolder().addFolderContent(destInfo);
                 fi.getFolder().addFolderContent(sourceInfo);
             }
+            // Mochi Launcher: one-shot celebratory confetti + optional chime on new folder merge.
+            mLauncher.getDragLayer().burstMochiParticles(
+                    folderLocation.exactCenterX(), folderLocation.exactCenterY());
+            app.lawnchair.mochi.audio.MochiSoundManager.INSTANCE.playChime(getContext(), false);
             return true;
         }
         return false;

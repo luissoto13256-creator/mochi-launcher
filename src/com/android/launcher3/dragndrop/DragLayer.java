@@ -504,4 +504,28 @@ public class DragLayer extends BaseDragLayer<Launcher> implements LauncherOverla
         setTranslationX(transX);
         getAlphaProperty(ALPHA_INDEX_OVERLAY).setValue(alpha);
     }
+
+    private app.lawnchair.mochi.physics.MochiParticlesView mMochiParticlesView;
+
+    /**
+     * Mochi Launcher: triggers a one-shot pastel confetti & star burst over the DragLayer
+     * when two icons merge into a new folder. Lazily allocates the overlay view on first use.
+     */
+    public void burstMochiParticles(float centerX, float centerY) {
+        if (!app.lawnchair.mochi.MochiPreferences.getInstance(getContext())
+                .getCelebratoryParticlesEnabled().getValue()) {
+            return;
+        }
+        if (mMochiParticlesView == null) {
+            mMochiParticlesView = new app.lawnchair.mochi.physics.MochiParticlesView(getContext());
+            mMochiParticlesView.setClickable(false);
+            mMochiParticlesView.setFocusable(false);
+            mMochiParticlesView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            LayoutParams lp = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT);
+            lp.ignoreInsets = true;
+            addView(mMochiParticlesView, lp);
+        }
+        mMochiParticlesView.bringToFront();
+        mMochiParticlesView.burst(centerX, centerY, 18);
+    }
 }

@@ -294,6 +294,16 @@ public abstract class ArrowPopup<T extends Context & ActivityContext>
 
     /** LC: A popup item background with the corners of {@code shape}, as glass when glass is on for popups. */
     private Drawable newItemBackground(GradientDrawable shape) {
+        if (app.lawnchair.mochi.MochiPreferences.getInstance(getContext())
+                .getUniversalBlurEnabled().getValue()) {
+            boolean isDark = app.lawnchair.mochi.blur.MochiGlassRenderer.isDarkTheme(getContext());
+            GradientDrawable glass = app.lawnchair.mochi.blur.MochiGlassRenderer
+                    .createGlassDrawable(getContext(), isDark, 24f, true, false);
+            if (glass instanceof GlassDrawable) {
+                ((GlassDrawable) glass).copyShapeFrom(shape);
+            }
+            return glass;
+        }
         GradientDrawable bg = DrawableTokens.MiddleItemPrimary.resolve(getContext());
         if (bg instanceof GlassDrawable) {
             ((GlassDrawable) bg).copyShapeFrom(shape);
@@ -383,14 +393,24 @@ public abstract class ArrowPopup<T extends Context & ActivityContext>
 
     protected void updateArrowColor() {
         if (!Gravity.isVertical(mGravity)) {
+            android.graphics.drawable.GradientDrawable arrowGlass =
+                    app.lawnchair.mochi.MochiPreferences.getInstance(getContext())
+                            .getUniversalBlurEnabled().getValue()
+                    ? app.lawnchair.mochi.blur.MochiGlassRenderer.createGlassDrawable(
+                            getContext(),
+                            app.lawnchair.mochi.blur.MochiGlassRenderer.isDarkTheme(getContext()),
+                            24f,
+                            true,
+                            false)
+                    : DrawableTokens.PopupArrowBackground.resolve(getContext());
             mArrow.setBackground(new RoundedArrowDrawable(
                     mArrowWidth, mArrowHeight, mArrowPointRadius,
                     mOutlineRadius, getMeasuredWidth(), getMeasuredHeight(),
                     mArrowOffsetHorizontal, -mArrowOffsetVertical,
                     !mIsAboveIcon, mIsLeftAligned,
                     mArrowColor)
-                    // LC: Glass like the popup items, when glass is on for popups.
-                    .setGlass(DrawableTokens.PopupArrowBackground.resolve(getContext())));
+                    // LC/Mochi: Glass like the popup items, when glass is on for popups.
+                    .setGlass(arrowGlass));
             setElevation(mElevation);
             mArrow.setElevation(mElevation);
         }
@@ -686,18 +706,26 @@ public abstract class ArrowPopup<T extends Context & ActivityContext>
         Animator scaleX = getAnimatorOfFloat(this, View.SCALE_X, scaleDuration, 0, interpolator,
                 scaleValues);
 
+        boolean useMochiSpring = app.lawnchair.mochi.MochiPreferences.getInstance(getContext())
+                .getSpringPhysicsEnabled().getValue();
         final AnimatorSet animatorSet = new AnimatorSet();
         if (isOpening) {
-            float[] scaleValuesOvershoot = new float[] {1.02f, 1f};
-            PathInterpolator overshootInterpolator = new PathInterpolator(0.3f, 0, 0.33f, 1f);
-            Animator overshootY = getAnimatorOfFloat(this, View.SCALE_Y,
-                    OPEN_OVERSHOOT_DURATION_U, scaleDuration, overshootInterpolator,
-                    scaleValuesOvershoot);
-            Animator overshootX = getAnimatorOfFloat(this, View.SCALE_X,
-                    OPEN_OVERSHOOT_DURATION_U, scaleDuration, overshootInterpolator,
-                    scaleValuesOvershoot);
+            if (useMochiSpring) {
+                animatorSet.playTogether(alpha, arrowAlpha);
+                app.lawnchair.mochi.physics.MochiSpringPhysics.INSTANCE
+                        .animatePopScale(this, 0.84f, 1.0f);
+            } else {
+                float[] scaleValuesOvershoot = new float[] {1.02f, 1f};
+                PathInterpolator overshootInterpolator = new PathInterpolator(0.3f, 0, 0.33f, 1f);
+                Animator overshootY = getAnimatorOfFloat(this, View.SCALE_Y,
+                        OPEN_OVERSHOOT_DURATION_U, scaleDuration, overshootInterpolator,
+                        scaleValuesOvershoot);
+                Animator overshootX = getAnimatorOfFloat(this, View.SCALE_X,
+                        OPEN_OVERSHOOT_DURATION_U, scaleDuration, overshootInterpolator,
+                        scaleValuesOvershoot);
 
-            animatorSet.playTogether(alpha, arrowAlpha, scaleY, scaleX, overshootX, overshootY);
+                animatorSet.playTogether(alpha, arrowAlpha, scaleY, scaleX, overshootX, overshootY);
+            }
         } else {
             animatorSet.playTogether(alpha, arrowAlpha, scaleY, scaleX);
         }

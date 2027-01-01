@@ -207,10 +207,24 @@ public class PreviewBackground extends DelegatedCellDrawing {
         }
         mStrokeColor = ColorTokens.FolderIconBorderColor.resolveColor(context);
         mBgColor = LawnchairUtilsKt.resolveFolderPreviewColor(context);
-        GradientDrawable glass = BlurTokens.FolderPreviewBackground.resolve(context);
+        boolean mochiBlur = app.lawnchair.mochi.MochiPreferences.getInstance(context)
+                .getUniversalBlurEnabled().getValue();
+        GradientDrawable glass = mochiBlur
+                ? app.lawnchair.mochi.blur.MochiGlassRenderer.createGlassDrawable(
+                        context,
+                        app.lawnchair.mochi.blur.MochiGlassRenderer.isDarkTheme(context),
+                        30f,
+                        false,
+                        true)
+                : BlurTokens.FolderPreviewBackground.resolve(context);
         // The old glass still holds blur regions and listeners on its host; drop them first.
         if (mGlass != null) mGlass.release();
         mGlass = glass instanceof GlassDrawable ? (GlassDrawable) glass : null;
+        if (mGlass != null && mochiBlur) {
+            mBgColor = app.lawnchair.mochi.blur.MochiGlassRenderer.isDarkTheme(context)
+                    ? app.lawnchair.mochi.blur.MochiGlassRenderer.DARK_MOCHI_70
+                    : app.lawnchair.mochi.blur.MochiGlassRenderer.MILK_CLOUD_70;
+        }
         updateGlassCallback();
         ta.recycle();
 

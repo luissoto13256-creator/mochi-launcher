@@ -159,29 +159,46 @@ class LawnchairIconProvider @Inject constructor(
         val systemIcon = super.getIcon(info, appInfo, iconDpi)
         val baseIcon = iconPackIcon ?: systemIcon
 
-        if (prefs.forceIconMonochrome.get() && baseIcon !is ClockDrawableWrapper) {
-            return iconPackIcon?.let {
+        val resolved: Drawable = if (prefs.forceIconMonochrome.get() && baseIcon !is ClockDrawableWrapper) {
+            iconPackIcon?.let {
                 ExtendedBitmapDrawable.withMonochromeSource(
                     baseIcon,
                     systemIcon,
                     isFromIconPack = true,
                 )
             } ?: baseIcon
+        } else {
+            // check if clock exists first to not waste resources
+            val monochromeDrawable = (baseIcon as? ClockDrawableWrapper)?.monochrome
+                ?: resolveMonochromeDrawable(
+                    packageName,
+                    componentName,
+                    iconEntry,
+                    iconDpi,
+                )
+            if (monochromeDrawable == null) {
+                baseIcon
+            } else {
+                ExtendedBitmapDrawable.withMonochrome(
+                    baseIcon,
+                    monochromeDrawable,
+                    isFromIconPack = (baseIcon as? IconPackDrawable)?.isFromIconPack == true,
+                )
+            }
         }
 
-        // check if clock exists first to not waste resources
-        val monochromeDrawable = (baseIcon as? ClockDrawableWrapper)?.monochrome
-            ?: resolveMonochromeDrawable(
-                packageName,
-                componentName,
-                iconEntry,
-                iconDpi,
-            ) ?: return baseIcon
-
-        return ExtendedBitmapDrawable.withMonochrome(
-            baseIcon,
-            monochromeDrawable,
-            isFromIconPack = (baseIcon as? IconPackDrawable)?.isFromIconPack == true,
+        // Mochi Launcher: apply Sticker Mode die-cut outline when enabled.
+        // Dynamic clock drawables are preserved untouched so clock hands stay live.
+        if (resolved is ClockDrawableWrapper) {
+            return resolved
+        }
+        val stickerSizePx = (48f * (iconDpi / 160f)).toInt().coerceIn(48, 256)
+        val stickerKey = "$packageName|${componentName?.className.orEmpty()}|$iconDpi"
+        return app.lawnchair.mochi.icons.MochiStickerProcessor.processIfEnabled(
+            context = context,
+            key = stickerKey,
+            drawable = resolved,
+            sizePx = stickerSizePx,
         )
     }
 
@@ -235,6 +252,7 @@ class LawnchairIconProvider @Inject constructor(
         } else {
             ""
         }
+        val mochiPrefs = app.lawnchair.mochi.MochiPreferences.getInstance(context)
         return "$base|lc:" +
             "ip=${iconPackPref.get()}," +
             "tip=${themedIconSourcePref.get()}," +
@@ -242,7 +260,9 @@ class LawnchairIconProvider @Inject constructor(
             "dti=${prefs.drawerThemedIcons.get()}," +
             "fm=${prefs.forceIconMonochrome.get()}," +
             "ptis=$prioritizeThemedIconSource," +
-            "ov=$overrideState"
+            "ov=$overrideState," +
+            "ms=${mochiPrefs.stickerModeEnabled.value}," +
+            "msc=${mochiPrefs.stickerCreamBorder.value}"
     }
 
     override fun getThemeDataForPackage(packageName: String?): ThemeData? {
@@ -343,6 +363,7 @@ class LawnchairIconProvider @Inject constructor(
             val newState = themeManager.iconState
             if (iconState != newState) {
                 iconState = newState
+                app.lawnchair.mochi.icons.MochiStickerProcessor.clearCache()
                 updateSystemState()
             }
         }

@@ -148,6 +148,7 @@ public class ItemClickHandler {
                 return;
             }
             // Open the requested folder
+            app.lawnchair.mochi.audio.MochiSoundManager.INSTANCE.playPop(v.getContext(), false);
             folder.animateOpen();
             StatsLogManager.newInstance(v.getContext()).logger().withItemInfo(folder.mInfo)
                     .log(LAUNCHER_FOLDER_OPEN);
@@ -383,6 +384,7 @@ public class ItemClickHandler {
         }
 
         // Start activities
+        app.lawnchair.mochi.audio.MochiSoundManager.INSTANCE.playPop(launcher, false);
         startAppShortcutOrInfoActivity(v, shortcut, launcher);
     }
 

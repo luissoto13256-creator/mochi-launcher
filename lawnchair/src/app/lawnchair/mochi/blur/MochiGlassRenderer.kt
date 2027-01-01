@@ -104,9 +104,45 @@ object MochiGlassRenderer {
     }
 
     /**
-     * Applies real-time blur (or Liquid Glass AGSL shader on API 33+ when enabled) directly
-     * to a floating [view] such as a folder, popup, or bottom sheet.
+     * Creates a backdrop-blurring [GlassDrawable] configured by [MochiPreferences] when supported
+     * (API 29+) and universal blur is enabled, or falls back to a flat translucent [GradientDrawable].
+     *
+     * Unlike `View.setRenderEffect`, [GlassDrawable] blurs **behind** the view via SurfaceFlinger /
+     * `RenderNode` backdrop replay, keeping child icons and text razor sharp.
      */
+    @JvmStatic
+    @JvmOverloads
+    fun createGlassDrawable(
+        context: Context,
+        isDark: Boolean,
+        cornerRadiusDp: Float = 30f,
+        blurWindowContent: Boolean = true,
+        homeBackdrop: Boolean = false,
+    ): GradientDrawable {
+        val prefs = MochiPreferences.getInstance(context)
+        val base = createGlassBackground(context, isDark, cornerRadiusDp)
+        if (!prefs.universalBlurEnabled.value || !app.lawnchair.blur.isGlassBlurSupported) {
+            return base
+        }
+        val config = app.lawnchair.blur.GlassBlurConfig(
+            radiusDp = prefs.blurRadiusDp.value.toInt().coerceIn(4, 48),
+            maxOpacity = 0.70f,
+            liquidGlass = prefs.liquidGlassEnabled.value,
+            textureIntensity = 0f,
+        )
+        return app.lawnchair.theme.blur.GlassDrawable(config, context.resources.displayMetrics.density).apply {
+            copyShapeFrom(base)
+            setBlurWindowContent(blurWindowContent)
+            setUseHomeBackdrop(homeBackdrop)
+        }
+    }
+
+    /**
+     * Applies real-time backdrop blur (or Liquid Glass) to a floating container [view] such as
+     * a folder, dock, popup, or bottom sheet without blurring its child icons or text.
+     */
+    @JvmStatic
+    @JvmOverloads
     fun applyToView(
         view: View,
         isDark: Boolean,
@@ -114,29 +150,59 @@ object MochiGlassRenderer {
         scrollVelX: Float = 0f,
         scrollVelY: Float = 0f,
     ) {
-        val prefs = MochiPreferences.getInstance(view.context)
-        view.background = createGlassBackground(view.context, isDark, cornerRadiusDp)
+        val drawable = createGlassDrawable(
+            context = view.context,
+            isDark = isDark,
+            cornerRadiusDp = cornerRadiusDp,
+            blurWindowContent = true,
+            homeBackdrop = false,
+        )
+        drawable.callback = view
+        view.background = drawable
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // Never apply RenderEffect directly on container views that hold text/icons.
+            view.setRenderEffect(null)
+        }
+    }
+
+    /**
+     * Applies direct `RenderEffect` blur + optional AGSL Liquid Glass shader onto a dedicated
+     * **leaf backdrop view** (a sibling layer behind content, containing no text or icons).
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun applyEffectToBackdropLayer(
+        backdropView: View,
+        isDark: Boolean,
+        cornerRadiusDp: Float = 30f,
+        scrollVelX: Float = 0f,
+        scrollVelY: Float = 0f,
+    ) {
+        val prefs = MochiPreferences.getInstance(backdropView.context)
+        backdropView.background = createGlassBackground(backdropView.context, isDark, cornerRadiusDp)
         if (!prefs.universalBlurEnabled.value) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                view.setRenderEffect(null)
+                backdropView.setRenderEffect(null)
             }
             return
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val radiusPx = prefs.blurRadiusDp.value * view.resources.displayMetrics.density
+            val radiusPx = prefs.blurRadiusDp.value * backdropView.resources.displayMetrics.density
             val blurEffect = RenderEffect.createBlurEffect(radiusPx, radiusPx, Shader.TileMode.CLAMP)
             if (prefs.liquidGlassEnabled.value && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                val liquidEffect = createLiquidGlassEffect(view, cornerRadiusDp, isDark, scrollVelX, scrollVelY)
+                val liquidEffect = createLiquidGlassEffect(backdropView, cornerRadiusDp, isDark, scrollVelX, scrollVelY)
                 if (liquidEffect != null) {
-                    view.setRenderEffect(RenderEffect.createChainEffect(liquidEffect, blurEffect))
+                    backdropView.setRenderEffect(RenderEffect.createChainEffect(liquidEffect, blurEffect))
                     return
                 }
             }
-            view.setRenderEffect(blurEffect)
+            backdropView.setRenderEffect(blurEffect)
         }
     }
 
     /** Applies universal behind-window blur to any Android [Dialog] (settings dialogs, modals). */
+    @JvmStatic
+    @JvmOverloads
     fun applyToDialog(dialog: Dialog, isDark: Boolean = false) {
         val prefs = MochiPreferences.getInstance(dialog.context)
         val window = dialog.window ?: return
@@ -151,13 +217,21 @@ object MochiGlassRenderer {
         }
     }
 
-    /** Applies universal blur styling to any [PopupWindow] (long-press context menus, dropdowns). */
+    /** Applies universal backdrop blur styling to any [PopupWindow] (context menus, dropdowns). */
+    @JvmStatic
+    @JvmOverloads
     fun applyToPopup(popup: PopupWindow, context: Context, isDark: Boolean = false) {
-        popup.setBackgroundDrawable(createGlassBackground(context, isDark, 24f))
+        popup.setBackgroundDrawable(createGlassDrawable(context, isDark, 24f, blurWindowContent = true, homeBackdrop = false))
         popup.contentView?.let { content ->
             applyToView(content, isDark, 24f)
         }
     }
+
+    /** Returns true when system night mode is currently active for [context]. */
+    @JvmStatic
+    fun isDarkTheme(context: Context): Boolean =
+        (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
 
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     private fun createLiquidGlassEffect(

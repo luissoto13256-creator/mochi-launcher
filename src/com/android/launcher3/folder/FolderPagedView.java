@@ -509,6 +509,65 @@ public class FolderPagedView extends PagedView<PageIndicatorDots> implements Cli
         int horizontalGravity = getPageCount() > 1
                 ? (mIsRtl ? Gravity.RIGHT : Gravity.LEFT) : Gravity.CENTER_HORIZONTAL;
         mFolder.getFolderName().setGravity(horizontalGravity | Gravity.CENTER_VERTICAL);
+        applyMochiArcLayoutIfEnabled();
+    }
+
+    /**
+     * Mochi Launcher: distributes icons on each folder page in an organic arc/fan using
+     * {@link app.lawnchair.views.MochiFolderArcHelper} when enabled, or resets translations
+     * back to the standard grid positions when disabled.
+     */
+    private void applyMochiArcLayoutIfEnabled() {
+        boolean arcEnabled = app.lawnchair.mochi.MochiPreferences.getInstance(getContext())
+                .getFolderArcLayoutEnabled().getValue();
+        for (int p = 0; p < getChildCount(); p++) {
+            CellLayout page = getPageAt(p);
+            if (page == null) continue;
+            ShortcutAndWidgetContainer container = page.getShortcutsAndWidgets();
+            int count = container.getChildCount();
+            if (!arcEnabled || count <= 0) {
+                for (int i = 0; i < count; i++) {
+                    View child = container.getChildAt(i);
+                    child.setTranslationX(0f);
+                    child.setTranslationY(0f);
+                }
+                continue;
+            }
+            float w = container.getWidth() > 0 ? container.getWidth() : page.getDesiredWidth();
+            float h = container.getHeight() > 0 ? container.getHeight() : page.getDesiredHeightForOccupiedRows();
+            if (w <= 0f || h <= 0f) {
+                final ShortcutAndWidgetContainer target = container;
+                page.post(() -> {
+                    if (isAttachedToWindow()) {
+                        applyMochiArcLayoutToContainer(target);
+                    }
+                });
+                continue;
+            }
+            applyMochiArcLayoutToContainer(container);
+        }
+    }
+
+    private void applyMochiArcLayoutToContainer(ShortcutAndWidgetContainer container) {
+        int count = container.getChildCount();
+        if (count <= 0) return;
+        float w = container.getWidth();
+        float h = container.getHeight();
+        if (w <= 0f || h <= 0f) return;
+        float centerX = w * 0.5f;
+        float centerY = h * 0.72f;
+        float radius = Math.min(w, h) * 0.42f;
+        List<android.graphics.PointF> arcPositions = app.lawnchair.views.MochiFolderArcHelper.INSTANCE
+                .computeArcPositions(count, centerX, centerY, radius, -150f, 120f);
+        for (int i = 0; i < count; i++) {
+            View child = container.getChildAt(i);
+            android.graphics.PointF target = arcPositions.get(i);
+            float laidOutCenterX = child.getLeft() + child.getWidth() * 0.5f;
+            float laidOutCenterY = child.getTop() + child.getHeight() * 0.5f;
+            if (child.getWidth() == 0 || child.getHeight() == 0) continue;
+            child.setTranslationX(target.x - laidOutCenterX);
+            child.setTranslationY(target.y - laidOutCenterY);
+        }
     }
 
     public int getDesiredWidth() {

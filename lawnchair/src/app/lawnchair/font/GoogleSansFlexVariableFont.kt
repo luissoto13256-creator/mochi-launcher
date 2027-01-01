@@ -27,10 +27,18 @@ object GoogleSansFlexVariableFont {
     fun isVariableFamily(name: String?): Boolean = name != null && name.startsWith(PREFIX)
 
     /**
+     * Global Mochi Launcher roundness (`ROND`, 0..100) applied to XML Views using `variable-*`.
+     * Defaults to `80f` for visual parity with Compose typography and is updated by MochiPreferences.
+     */
+    @Volatile
+    var defaultRoundness: Float = 80f
+
+    /**
      * Returns the GSF variation axes for AOSP `variable-*` family [name], or null
      * when [name] is not a recognised role.
      */
-    fun axesFor(name: String?): Map<String, Float>? {
+    @JvmOverloads
+    fun axesFor(name: String?, roundness: Float = defaultRoundness): Map<String, Float>? {
         if (!isVariableFamily(name)) return null
         var role = name!!.removePrefix(PREFIX)
         val emphasized = role.endsWith(EMPHASIZED_SUFFIX)
@@ -41,7 +49,7 @@ object GoogleSansFlexVariableFont {
             FontAxes.WEIGHT to weightFor(category, emphasized).toFloat(),
             FontAxes.WIDTH to 100f,
             FontAxes.GRADE to 0f,
-            FontAxes.ROUNDNESS to 100f,
+            FontAxes.ROUNDNESS to roundness.coerceIn(0f, 100f),
             FontAxes.OPTICAL_SIZE to opticalSize,
         )
     }

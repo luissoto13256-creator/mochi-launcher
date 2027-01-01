@@ -61,6 +61,7 @@ class MochiParticlesView @JvmOverloads constructor(
     )
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val starPath = Path()
     private val particles = mutableListOf<Particle>()
     private var progress = 0f
     private var animator: ValueAnimator? = null
@@ -103,6 +104,7 @@ class MochiParticlesView @JvmOverloads constructor(
     override fun onDetachedFromWindow() {
         animator?.cancel()
         particles.clear()
+        visibility = GONE
         super.onDetachedFromWindow()
     }
 
@@ -120,15 +122,14 @@ class MochiParticlesView @JvmOverloads constructor(
             canvas.rotate(p.spin * progress)
             if (p.isStar) {
                 val r = p.size
-                val star = Path().apply {
-                    moveTo(0f, -r)
-                    quadTo(0f, 0f, r, 0f)
-                    quadTo(0f, 0f, 0f, r)
-                    quadTo(0f, 0f, -r, 0f)
-                    quadTo(0f, 0f, 0f, -r)
-                    close()
-                }
-                canvas.drawPath(star, paint)
+                starPath.reset()
+                starPath.moveTo(0f, -r)
+                starPath.quadTo(0f, 0f, r, 0f)
+                starPath.quadTo(0f, 0f, 0f, r)
+                starPath.quadTo(0f, 0f, -r, 0f)
+                starPath.quadTo(0f, 0f, 0f, -r)
+                starPath.close()
+                canvas.drawPath(starPath, paint)
             } else {
                 canvas.drawCircle(0f, 0f, p.size * 0.65f, paint)
             }

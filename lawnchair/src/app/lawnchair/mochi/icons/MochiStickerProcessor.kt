@@ -77,8 +77,10 @@ object MochiStickerProcessor {
         val pad = strokePx.toInt() + 2
         val base = Bitmap.createBitmap(safeSize, safeSize, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(base)
+        val oldBounds = android.graphics.Rect(drawable.bounds)
         drawable.setBounds(pad, pad, safeSize - pad, safeSize - pad)
         drawable.draw(canvas)
+        drawable.bounds = oldBounds
         return MochiNativeBlur.applyStickerOutline(base, strokePx, outlineArgb)
     }
 }

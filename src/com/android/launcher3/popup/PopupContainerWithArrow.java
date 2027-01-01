@@ -466,7 +466,16 @@ public class PopupContainerWithArrow<T extends Context & ActivityContext>
         }
 
         mSystemShortcutContainer = inflateAndAdd(R.layout.system_shortcut_icons_container, this);
-        mSystemShortcutContainer.setBackground(DrawableTokens.PopupBackground.resolve(getContext()));
+        if (app.lawnchair.mochi.MochiPreferences.getInstance(getContext())
+                .getUniversalBlurEnabled().getValue()) {
+            boolean isDark = app.lawnchair.mochi.blur.MochiGlassRenderer.isDarkTheme(getContext());
+            android.graphics.drawable.GradientDrawable glass = app.lawnchair.mochi.blur.MochiGlassRenderer
+                    .createGlassDrawable(getContext(), isDark, 24f, true, false);
+            glass.setCallback(mSystemShortcutContainer);
+            mSystemShortcutContainer.setBackground(glass);
+        } else {
+            mSystemShortcutContainer.setBackground(DrawableTokens.PopupBackground.resolve(getContext()));
+        }
 
         for (int i = 0; i < systemShortcuts.size(); i++) {
             @LayoutRes int shortcutIconLayout = R.layout.system_shortcut_icon_only;
