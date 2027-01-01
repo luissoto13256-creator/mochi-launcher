@@ -45,5 +45,6 @@
     <string name="mochi_mood_sleepy">Getting sleepy</string>
     <string name="mochi_mood_charging">Charging sparkles</string>
     <string name="mochi_mood_night">Sleeping soundly (Zzz)</string>
-    <string name="mochi_licenses_note">Built on Lawnchair &amp; AOSP Launcher3 under Apache License 2.0. Original copyrights preserved in NOTICE &amp; About.</string>
+    <string name="mochi_licenses_note">Built on Lawnchair and AOSP Launcher3 under Apache License 2.0. See open-source licenses for attribution.</string>
+    <string name="mochi_built_on_lawnchair">Built on Lawnchair</string>
 </resources>

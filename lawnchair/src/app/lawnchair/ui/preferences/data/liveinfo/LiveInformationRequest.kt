@@ -16,7 +16,7 @@ import retrofit2.create
 private const val TAG = "LiveInformationRequest"
 
 private val retrofit = Retrofit.Builder()
-    .baseUrl("https://lawnchair.app/")
+    .baseUrl("https://api.github.com/")
     .addConverterFactory(kotlinxJson.asConverterFactory("application/json".toMediaType()))
     .build()
 
@@ -27,6 +27,10 @@ suspend fun getLiveInformation(endpoint: String): LiveInformation? = withContext
         val parsedEndpoint = endpoint.toHttpUrlOrNull()
         if (parsedEndpoint == null || parsedEndpoint.scheme !in setOf("http", "https")) {
             Log.w(TAG, "getLiveInformation: Invalid endpoint")
+            return@withContext null
+        }
+        if (parsedEndpoint.host == "lawnchair.app" || parsedEndpoint.host.endsWith(".lawnchair.app")) {
+            Log.i(TAG, "getLiveInformation: Disabling the retired upstream announcement endpoint")
             return@withContext null
         }
 

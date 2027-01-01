@@ -1,9 +1,12 @@
 package app.lawnchair.ui.preferences.about
 
 import app.lawnchair.util.kotlinxJson
+import java.io.File
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import okhttp3.Cache
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
 import okhttp3.ResponseBody
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
@@ -20,7 +23,7 @@ import retrofit2.http.Url
  * It uses Retrofit for making HTTP requests and kotlinx.serialization for JSON parsing.
  */
 interface GitHubService {
-    @GET("repos/LawnchairLauncher/lawnchair/releases")
+    @GET("repos/luissoto13256-creator/mochi-launcher/releases?per_page=100")
     suspend fun getReleases(): List<GitHubRelease>
 
     @GET("repos/{owner}/{repo}/events")
@@ -159,11 +162,21 @@ data class GitHubCompareResponse(
     val behindBy: Int,
 )
 
-internal val gitHubApiRetrofit: Retrofit by lazy {
-    Retrofit.Builder()
+private var gitHubApiRetrofitInstance: Retrofit? = null
+
+@Synchronized
+internal fun gitHubApiRetrofit(cacheDirectory: File): Retrofit {
+    gitHubApiRetrofitInstance?.let { return it }
+    val cache = Cache(File(cacheDirectory, "github-api-cache"), 5L * 1024 * 1024)
+    val client = OkHttpClient.Builder()
+        .cache(cache)
+        .build()
+    return Retrofit.Builder()
         .baseUrl(BASE_URL)
+        .client(client)
         .addConverterFactory(kotlinxJson.asConverterFactory("application/json".toMediaType()))
         .build()
+        .also { gitHubApiRetrofitInstance = it }
 }
 
 private const val BASE_URL = "https://api.github.com/"

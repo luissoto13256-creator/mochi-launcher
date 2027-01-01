@@ -18,6 +18,7 @@ package app.lawnchair.ui.preferences.about
 
 import android.content.Intent
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -112,11 +113,12 @@ fun About(
                 horizontalArrangement = Arrangement.Center,
             ) {
                 Image(
-                    painter = painterResource(id = R.drawable.ic_launcher_home_comp),
+                    painter = painterResource(id = R.drawable.ic_mochi_foreground),
                     contentDescription = null,
                     modifier = Modifier
                         .size(72.dp)
-                        .clip(CircleShape),
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primaryContainer),
                 )
             }
         }
@@ -151,7 +153,7 @@ fun About(
                             onClick = {},
                             onLongClick = {
                                 val commitUrl =
-                                    "https://github.com/LawnchairLauncher/lawnchair/commit/${BuildConfig.COMMIT_HASH}"
+                                    "https://github.com/luissoto13256-creator/mochi-launcher/commit/${BuildConfig.COMMIT_HASH}"
                                 context.startActivity(Intent(Intent.ACTION_VIEW, commitUrl.toUri()))
                             },
                         ),
@@ -191,7 +193,7 @@ fun About(
                     .padding(horizontal = 16.dp),
             ) {
                 uiState.topLinks.forEach { link ->
-                    LawnchairLink(
+                    ProjectLink(
                         iconResId = link.iconResId,
                         label = stringResource(id = link.labelResId),
                         modifier = Modifier.weight(weight = 1f),
@@ -201,32 +203,12 @@ fun About(
             }
         }
         preferenceGroupItems(
-            items = uiState.coreTeam,
-            isFirstChild = false,
-            heading = { stringResource(id = R.string.product) },
-            key = { _, it -> it.name },
-        ) { _, it ->
-            ContributorRow(
-                member = it,
-            )
-        }
-        preferenceGroupItems(
-            items = uiState.supportAndPr,
-            isFirstChild = false,
-            heading = { stringResource(id = R.string.support_and_pr) },
-            key = { _, it -> it.name },
-        ) { _, it ->
-            ContributorRow(
-                member = it,
-            )
-        }
-        preferenceGroupItems(
             items = uiState.bottomLinks,
             isFirstChild = false,
             heading = { stringResource(id = R.string.community) },
             key = { _, it -> it.labelResId },
         ) { _, it ->
-            HorizontalLawnchairLink(
+            HorizontalProjectLink(
                 iconResId = it.iconResId,
                 label = stringResource(id = it.labelResId),
                 url = it.url,
@@ -240,6 +222,22 @@ fun About(
         item {
             PreferenceGroupItem(
                 cutTop = false,
+                cutBottom = true,
+            ) {
+                ClickablePreference(
+                    label = stringResource(R.string.mochi_built_on_lawnchair),
+                    onClick = {
+                        val intent = Intent(Intent.ACTION_VIEW, UPSTREAM_REPOSITORY_URL.toUri())
+                        if (intent.resolveActivity(context.packageManager) != null) {
+                            context.startActivity(intent)
+                        }
+                    },
+                )
+            }
+        }
+        item {
+            PreferenceGroupItem(
+                cutTop = true,
                 cutBottom = true,
             ) {
                 NavigationActionPreference(
@@ -271,4 +269,6 @@ fun About(
     }
 }
 
-private const val PRIVACY_POLICY = "https://lawnchair.app/privacy_policy"
+private const val PRIVACY_POLICY =
+    "https://github.com/luissoto13256-creator/mochi-launcher/blob/kawaii-main/PRIVACY_POLICY.md"
+private const val UPSTREAM_REPOSITORY_URL = "https://github.com/LawnchairLauncher/lawnchair"

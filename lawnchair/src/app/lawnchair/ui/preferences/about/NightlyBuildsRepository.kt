@@ -39,31 +39,31 @@ class NightlyBuildsRepository(
         coroutineScope.launch(Dispatchers.Default) {
             updateState.update { UpdateState.Checking }
             try {
-                val releases = api.getReleases()
-                val nightly = releases.firstOrNull { it.tagName == "nightly" }
-                val asset = nightly?.assets?.firstOrNull()
+                val releaseAndAsset = api.getReleases()
+                    .asSequence()
+                    .mapNotNull { release ->
+                        val asset = release.assets.firstOrNull {
+                            it.name.endsWith(".apk", ignoreCase = true)
+                                && it.name.startsWith("MochiLauncher", ignoreCase = true)
+                        }
+                        asset?.let { release to it }
+                    }
+                    .firstOrNull()
+                val release = releaseAndAsset?.first
+                val asset = releaseAndAsset?.second
 
-                val majorVersion = applicationContext.getApkVersionComparison().first[0]
-                val expectedBranch = "$majorVersion-dev"
+                currentBuildNumber = BUILD_NUMBER_PATTERN
+                    .find(BuildConfig.VERSION_DISPLAY_NAME)
+                    ?.groupValues
+                    ?.get(1)
+                    ?.toIntOrNull() ?: 0
+                latestBuildNumber = BUILD_NUMBER_PATTERN
+                    .find(asset?.name.orEmpty())
+                    ?.groupValues
+                    ?.get(1)
+                    ?.toIntOrNull() ?: 0
 
-                if (nightly != null && nightly.targetCommitish != expectedBranch) {
-                    Log.d(TAG, "Skipping update from branch ${nightly.targetCommitish}, expected $expectedBranch")
-                    updateState.update { UpdateState.Disabled(UpdateDisabledReason.MAJOR_IS_NEWER) }
-                    return@launch
-                }
-
-                // As of now the version string looks like this (CI builds only):
-                // <major>.<branch>.(#<CI build number>)
-                // This is done inside build.gradle in the source root. Reflect
-                // changes from there if needed.
-                currentBuildNumber = BuildConfig.VERSION_DISPLAY_NAME
-                    .substringAfterLast("#")
-                    .removeSuffix(")")
-                    .toIntOrNull() ?: 0
-                latestBuildNumber =
-                    asset?.name?.substringAfter("_")?.substringBefore("-")?.toIntOrNull() ?: 0
-
-                if (asset != null && latestBuildNumber > currentBuildNumber) {
+                if (release != null && asset != null && latestBuildNumber > currentBuildNumber) {
                     val commitList = getCommitsSinceCurrentVersion()
 
                     updateState.update {
@@ -151,11 +151,12 @@ class NightlyBuildsRepository(
 
     private suspend fun getCommitsSinceCurrentVersion(): List<GitHubCommit>? {
         return try {
-            val majorVersion = applicationContext.getApkVersionComparison().first[0]
-            val branch = "$majorVersion-dev"
-
             // Get the latest commits (last 100)
-            val commits = api.getRepositoryCommits("LawnchairLauncher", "lawnchair", branch)
+            val commits = api.getRepositoryCommits(
+                "luissoto13256-creator",
+                "mochi-launcher",
+                null,
+            )
 
             // Find the index of current commit
             val currentIndex = commits.indexOfFirst { it.sha.startsWith(currentCommitHash) }
@@ -177,7 +178,7 @@ class NightlyBuildsRepository(
         return try {
             val cacheDir = applicationContext.cacheDir
             val apkDirPath = cacheDir.toPath().resolve("updates").createDirectories()
-            val apkFilePath = apkDirPath.resolve("Lawnchair-update.apk").apply { deleteIfExists() }
+            val apkFilePath = apkDirPath.resolve("MochiLauncher-update.apk").apply { deleteIfExists() }
 
             val responseBody = api.downloadFile(url)
             val totalBytes = responseBody.contentLength().toFloat()
@@ -220,6 +221,7 @@ class NightlyBuildsRepository(
 
     companion object {
         private const val TAG = "NightlyBuildsRepository"
+        private val BUILD_NUMBER_PATTERN = Regex("""build([0-9]+)""")
     }
 }
 

@@ -55,20 +55,65 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 --decode > "${{ github.workspace }}/mochi-release.jks"
-            cat <<EOF > "${{ github.workspace }}/keystore.properties"
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "All four persistent release signing secrets are required." >&2
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "${{ github.workspace }}/mochi-release.jks"
+          cat <<EOF > "${{ github.workspace }}/keystore.properties"
           storeFile=mochi-release.jks
           storePassword=$KEYSTORE_PASSWORD
           keyAlias=$KEY_ALIAS
           keyPassword=$KEY_PASSWORD
           EOF
-          fi
 
       - name: Build Mochi Launcher release APK
         run: |
           chmod +x ./gradlew
           ./gradlew assembleLawnWithQuickstepGithubRelease --stacktrace
+
+      - name: Verify update compatibility with the published prealpha
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          APK="$(find build/outputs/apk -type f -name 'MochiLauncher.*.github.release.apk' -print -quit)"
+          if [ -z "$APK" ]; then
+            echo "Expected GitHub release APK was not produced." >&2
+            exit 1
+          fi
+          OLD_DIR="${RUNNER_TEMP}/mochi-old-release"
+          mkdir -p "$OLD_DIR"
+          gh release download v1.0.0-prealpha \
+            --repo luissoto13256-creator/mochi-launcher \
+            --pattern 'MochiLauncher.v1.0.0-prealpha.apk' \
+            --dir "$OLD_DIR"
+          OLD_APK="${OLD_DIR}/MochiLauncher.v1.0.0-prealpha.apk"
+          AAPT="${ANDROID_HOME}/build-tools/37.0.0/aapt"
+          APKSIGNER="${ANDROID_HOME}/build-tools/37.0.0/apksigner"
+
+          OLD_PACKAGE="$("$AAPT" dump badging "$OLD_APK" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")"
+          NEW_PACKAGE="$("$AAPT" dump badging "$APK" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")"
+          OLD_VERSION_CODE="$("$AAPT" dump badging "$OLD_APK" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p")"
+          NEW_VERSION_CODE="$("$AAPT" dump badging "$APK" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p")"
+          OLD_CERT="$("$APKSIGNER" verify --print-certs "$OLD_APK" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+          NEW_CERT="$("$APKSIGNER" verify --print-certs "$APK" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+
+          if [ -z "$OLD_PACKAGE" ] || [ -z "$NEW_PACKAGE" ] || [ "$OLD_PACKAGE" != "$NEW_PACKAGE" ]; then
+            echo "Package ID changed: $OLD_PACKAGE -> $NEW_PACKAGE" >&2
+            exit 1
+          fi
+          if [ "$NEW_VERSION_CODE" -le "$OLD_VERSION_CODE" ]; then
+            echo "Version code must increase: $OLD_VERSION_CODE -> $NEW_VERSION_CODE" >&2
+            exit 1
+          fi
+          if [ -z "$OLD_CERT" ] || [ "$OLD_CERT" != "$NEW_CERT" ]; then
+            echo "Release certificate does not match the published prealpha; refusing an incompatible update." >&2
+            echo "Existing SHA-256: ${OLD_CERT:-unavailable}" >&2
+            echo "New SHA-256: ${NEW_CERT:-unavailable}" >&2
+            exit 1
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -80,6 +125,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: build/outputs/apk/**/*.apk
+          files: |
+            build/outputs/apk/**/*.apk
           generate_release_notes: true
-          prerelease: ${{ contains(github.ref_name, '.Dev.') }}
+          prerelease: ${{ contains(github.ref_name, '-') }}

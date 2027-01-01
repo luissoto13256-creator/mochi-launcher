@@ -1,0 +1,253 @@
+# Mochi Launcher - Plan de Implementacion
+
+Fuente: Especificacion tecnica proporcionada por el usuario.
+Repositorio: luissoto13256-creator/mochi-launcher
+Rama objetivo: kawaii-main
+
+Estado actual observado
+- La rama tiene implementadas identificacion Mochi, tema Expressive, tipografia variable,
+  motor Rust Dual Kawase/Liquid Glass, widget y componentes Mochi.
+- Ya existen integraciones con LawnchairIconProvider, SmartspaceViewContainer, Hotseat,
+  carpetas, popups, fisica spring, particulas, audio y ajustes Mochi Studio.
+- El APK depurable y las librerias .so arm64-v8a y armeabi-v7a ya aparecen en commits
+  y artefactos recientes del repositorio.
+- El nombre de salida y el registro de pruebas unitarias ya estan configurados.
+- El flujo build-release.yml existe y publica artefactos; debe verificarse con secretos,
+  firma persistente y etiquetado.
+
+1. Objetivo
+
+Completar Mochi Launcher como fork actualizable de Android 16 con:
+- QuickSwitch nativo opcional para entornos con root.
+- APK convencional sin root con fallback Launcher3/Quickstep.
+- Identidad visual y nominal independiente de Lawnchair.
+- Liquid Glass nativo con degradacion energetica.
+- CI/CD, firma persistente, versionado monotono y actualizaciones in-app.
+- Documentacion tecnica y plantillas de comunidad.
+
+2. Fase 1 - Baseline y verificacion
+
+1. Inspeccionar git status y confirmar que no hay cambios locales conflictivos.
+2. Ejecutar cargo test en native/mochi_blur_rs.
+3. Compilar las librerias para arm64-v8a y armeabi-v7a.
+4. Ejecutar ./gradlew assembleLawnWithQuickstepGithubDebug --no-configuration-cache.
+5. Verificar package name, nombre visible, APK firmado, librerias nativas y test test.
+6. Ejecutar MochiLauncherCoreTest y el conjunto unitario disponible.
+7. Registrar una baseline de fallos, tiempos de compilacion y archivos afectados.
+
+Criterio de salida:
+- Cargo tests pasan.
+- El APK de debug se genera.
+- Las dos arquitecturas nativas quedan empaquetadas.
+- Las pruebas JVM pasan o los fallos existentes quedan documentados.
+
+3. Fase 2 - Auditoria completa de marca
+
+1. Buscar nombres, dominios, iconos, URLs, cadenas, permisos y metadatos heredados.
+2. Clasificar cada referencia como reutilizacion tecnica, atribucion obligatoria o vestigio visual.
+3. Reemplazar identidades de Lawnchair por Mochi donde corresponda.
+4. Conservar attribution en NOTICE y una atribucion visible en Acerca de:
+   "Desarrollado sobre Lawnchair" con enlace al repositorio original.
+5. Revisar AndroidManifest, namespaces, launcher_component, applicationId y strings.
+6. Confirmar que los canales Github, Nightly y Play usan identificadores validos y
+   el sufijo .debug para debug sin impedir cohabitacion.
+7. No cambiar applicationId com.proyecto.mochilauncher una vez liberada una primera firma.
+
+Criterio de salida:
+- No quedan marcas de Lawnchair en UI de usuario salvo creditos necesarios.
+- ApplicationId, manifest, iconos y textos son coherentes.
+- NOTICE y Licencias mantienen atribuciones Apache 2.0.
+
+4. Fase 3 - QuickSwitch dual
+
+1. Verificar el flavor lawnWithQuickstepGithub como camino principal de Quickstep.
+2. Mantener el modo APK sin root como fallback Launcher3 sin Quickstep.
+3. Implementar deteccion de instalacion:
+   - /data/app para modo estandar.
+   - /system_ext/priv-app o /product/priv-app para modo privilegiado.
+4. Crear privapp-permissions-mochi.xml con los permisos especificados.
+5. Limitar el uso de permisos privilegiados a paths reales y raiz.
+6. Preparar scripts e infraestructura para Magisk/KernelSU:
+   - overlayfs o bind mount segun el entorno.
+   - despliegue de APK firmado y permisos.
+   - rollback y desinstalacion segura.
+7. Crear y probar un paquete MochiLauncher-QuickSwitch-module.zip.
+8. Vincular IOverviewProxy, OverviewCommandHelper y OverviewComponentObserver.
+9. Confirmar transiciones con RemoteAnimationDefinition sin root y con root.
+
+Criterio de salida:
+- El APK convencional instala y funciona sin permisos privilegiados.
+- El modulo root solo activa QuickSwitch donde el framework lo permite.
+- No hay animacion o autorregistro del servicio que dependa de privilegios no declarados.
+
+5. Fase 4 - Integracion profunda de UI
+
+1. Sticker mode:
+   - Pasar el drawable final por MochiStickerProcessor.
+   - Invalidar cache al cambiar tema, icono o borde.
+2. Mochi companion:
+   - Integrar una sola instancia en Smartspace.
+   - No realizar loops de invalidate dentro de onDraw.
+3. Hotseat y dock:
+   - Aplicar blur y radios adaptativos.
+   - Validar sw600dp y sw720dp.
+4. Carpetas:
+   - Aplicar glass a fondo abierto y cerrado.
+   - Mantener arc layout opcional y compatible con reordenamiento.
+5. Popups y dialogs:
+   - Aplicar glass solo a superficies visibles y desmontar recursos al cerrarse.
+6. Spring, particles y audio:
+   - Usar springs para apertura, pop y overscroll.
+   - Generar particulas solo al crear carpetas.
+   - Mantener micro-sonidos desactivados por defecto.
+7. Tipografia y Compose:
+   - Conectar eje ROND con MochiPreferences.
+   - Mantener Material You como base y presets como opciones.
+   - Unificar radios Expressive sin romper listados heredados.
+
+Criterio de salida:
+- Todas las funciones estan habilitadas por preferencia y no ejecutan trabajo si estan apagadas.
+- No existen bucles de invalidate/onDraw ni caches que crezcan sin limite.
+
+6. Fase 5 - Liquid Glass robusto
+
+1. Separar el Java/JNI de la implementacion Rust.
+2. Mantener Dual Kawase como camino base.
+3. Implementar SDF solo como mejora optica opt-in.
+4. Agregar estados:
+   - full
+   - blur estandar
+   - translucido de ahorro
+   - suspendido
+5. Activar degradacion por:
+   - tiempo de cuadro superior a 11 ms
+   - PowerManager.isPowerSaveMode
+   - bateria por debajo de 15%
+   - pantalla apagada
+6. Desasociar buffers y callbacks nativos al suspender.
+7. Preferir RenderEffect/AGSL/Compose cuando sean robustos y usar Rust solo como fallback
+   o motor dedicado segun el nivel API y dispositivo.
+8. Medir ARM64 y ARMv7 por separado.
+
+Criterio de salida:
+- 60 fps sostenidos como minimo.
+- Liquid Glass completo funciona a 90/120 Hz donde el hardware lo permita.
+- Ningun modo consume trabajo nativo con pantalla apagada.
+
+7. Fase 6 - Actualizaciones y conectividad
+
+1. Crear endpoint update checker con API GitHub Releases.
+2. Consultar desde Dispatchers.IO con corutinas.
+3. Usar If-None-Match y ETag.
+4. Comparar versionCode local con release remota.
+5. Mostrar ModalBottomSheet con changelog Markdown.
+6. Descargar con DownloadManager.
+7. Lanzar PackageInstaller solo con permisos y flujos compatibles.
+8. Mantener canales Nightly y estable.
+9. Agregar comprobacion programada configurable y desactivada al iniciar si no se necesita.
+
+Criterio de salida:
+- No hay repeticion de llamadas ni consultas innecesarias.
+- Una actualizacion remota con versionCode superior puede instalarse sobre la misma clave.
+- Los enlaces de repositorio y notas corresponden al usuario configurado.
+
+8. Fase 7 - Firma y versionado
+
+1. Generar una sola clave release.keystore RSA 4096 con validez 10,000 dias.
+2. Guardar release.keystore solo codificado como secreto KEYSTORE_BASE64.
+3. Configurar KEYSTORE_PASSWORD, KEY_ALIAS y KEY_PASSWORD.
+4. Mantener release keystore fuera del repositorio.
+5. Ajustar el pipeline a Groovy real del repositorio, no a una version KTS hipotetica.
+6. Calcular versionCode monotono:
+   10000 + GITHUB_RUN_NUMBER.
+7. Estandarizar versionName SemVer + fecha para nightly.
+8. Congelar applicationId com.proyecto.mochilauncher.
+9. Implementar migrations Room sin fallbackToDestructiveMigration.
+10. Etiquetar releases y generar prereleases para tags nightly.
+
+Criterio de salida:
+- El APK release no usa debug keystore.
+- Cada CI run produce un versionCode superior.
+- No se pierden datos al actualizar con la misma aplicacion y firma.
+
+9. Fase 8 - CI/CD y releases
+
+1. Mantener .github/workflows/build-release.yml actualizado.
+2. Verificar JDK, Android SDK, NDK, Rust y cargo-ndk.
+3. Compilar Rust antes de Gradle.
+4. Construir el flavor Github Release.
+5. Decodificar el keystore solo en el runner.
+6. No subir keystore, passwords ni local.properties.
+7. Empaquetar el modulo QuickSwitch cuando exista el script y el artefacto valido.
+8. Publicar APK y ZIP como artefactos y assets de Release.
+9. Usar softprops/action-gh-release con generate_release_notes.
+10. Crear tag v0.1.0-alpha o la siguiente etiqueta canonica acordada.
+
+Criterio de salida:
+- GitHub Actions completa sin secretos expuestos.
+- Release incluye APK firmado y, cuando aplique, modulo root.
+- El tag produce una release prerelease o estable segun su nomenclatura.
+
+10. Fase 9 - Documentacion, comunidad y GitHub Pages
+
+1. Reescribir README con identidad Mochi y assets locales.
+2. Reemplazar badges y URLs por luissoto13256-creator/mochi-launcher.
+3. Crear issue template bug_report.yml.
+4. Crear issue template design_proposal.yml.
+5. Actualizar PULL_REQUEST_TEMPLATE.md.
+6. Exigir cargo test, spotlessCheck y compilacion ARM64/ARMv7.
+7. Crear docs/ con arquitectura, benchmarks y blog.
+8. Preparar al menos los cuatro articulos de ingenieria especificados.
+9. Mantener API, benchmark y arquitectura verificables por version.
+
+11. Fase 10 - QA real
+
+Pruebas funcionales:
+- Modo claro y oscuro.
+- 4 presets y Monet dinamico.
+- Contraste WCAG AA.
+- Desenfoque de fondo en hojas, dock, carpetas y popups.
+- Cambio de Light/Dark sin parpadeo.
+- Rotacion, plegables, sw600dp y sw720dp.
+- Plegado/despliegue de aplicaciones recientes.
+- Coexistencia con Lawnchair oficial.
+- Fallback sin root.
+- QuickSwitch con root en imagenes compatibles.
+
+Pruebas de rendimiento:
+- Perfilado 60 fps y 120 fps.
+- Medicion ms/frame.
+- Uso de memoria.
+- Impacto energetico.
+- Prueba de reposo de 8 horas con consumo objetivo <= 1.5%.
+- Tiempo de cold start y tiempo hasta primer dibujo.
+
+Pruebas de actualizacion:
+- Actualizacion entre builds con misma firma.
+- Preservacion de preferencias.
+- Migracion Room.
+- Canal stable/nightly.
+- Build con mismo applicationId.
+
+12. Riesgos y decisiones pendientes
+
+- QuickSwitch privilegiado requiere integracion real con build y framework del dispositivo;
+  no puede garantizarse solo desde un APK convencional.
+- El Liquid Glass con textura GL/Vulkan debe probarse por API y GPU, no asumirse portable.
+- Un release firmado solo puede actualizar builds anteriores si comparte applicationId y
+  certificado. La clave persistente no debe reemplazarse despues del primer release.
+- La prueba de consumo <= 1.5% en 8 horas requiere un dispositivo real y protocolo fijo.
+- El enlace del README y workflow debe definirse bajo una cuenta/organizacion definitiva.
+- Las reglas de Store Play pueden impedir funcionalidades o permisos del modo root.
+
+13. Orden recomendado de ejecucion
+
+1. Verificar baseline, build y tests.
+2. Auditar identidad y licencias.
+3. Reparar integraciones incompletas de UI.
+4. Implementar degradacion de Liquid Glass y medicion.
+5. Validar actualizaciones y firma persistente.
+6. Completar CI y modulo QuickSwitch.
+7. Actualizar README, templates y docs.
+8. Ejecutar QA en dispositivo real.
+9. Crear release v0.1.0-alpha.

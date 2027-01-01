@@ -45,5 +45,6 @@
     <string name="mochi_mood_sleepy">Con sueñito</string>
     <string name="mochi_mood_charging">Chispas de carga</string>
     <string name="mochi_mood_night">Durmiendo tranquilo (Zzz)</string>
-    <string name="mochi_licenses_note">Basado en Lawnchair y AOSP Launcher3 bajo licencia Apache 2.0. Créditos preservados en NOTICE y Acerca de.</string>
+    <string name="mochi_licenses_note">Basado en Lawnchair y AOSP Launcher3 bajo licencia Apache 2.0. Consulta las licencias de código abierto para ver los créditos.</string>
+    <string name="mochi_built_on_lawnchair">Desarrollado sobre Lawnchair</string>
 </resources>

@@ -1,0 +1,50 @@
+name: Mochi Launcher bug report
+description: Report a launcher crash, rendering issue or update failure.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Problem summary
+      description: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Mochi Launcher version
+      placeholder: "1.0.0-nightly.YYYYMMDD"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and SoC
+      placeholder: "Example: Pixel 9 / Tensor G4"
+    validations:
+      required: true
+  - type: input
+    id: android
+    attributes:
+      label: Android API level
+      placeholder: "Example: Android 16 / API 36"
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Installation environment
+      options:
+        - APK standard without root
+        - QuickSwitch module with Magisk
+        - QuickSwitch module with KernelSU
+        - Other privileged installation
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and reproduction steps
+      description: Include logcat, crash traces and the shortest reproduction sequence.

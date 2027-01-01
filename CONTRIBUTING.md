@@ -1,32 +1,24 @@
-# Contributing to Lawnchair
+# Contributing to Mochi Launcher
 
-Thank you for your interest in contributing to the Lawnchair project. This document provides general reminders and directs you to our official, living documentation hub at [docs.lawnchair.app](https://docs.lawnchair.app).
+Thank you for helping improve Mochi Launcher.
 
-## General reminders
+## Before opening an issue
 
-Before participating in any area of the project, please keep these core guidelines in mind:
+- Check existing [issues](https://github.com/luissoto13256-creator/mochi-launcher/issues).
+- For bugs, include the launcher version, Android version, device/SoC and install mode.
+- Do not post private keys, account data or unredacted logs containing personal information.
 
-* Adhere to our [Code of Conduct](CODE_OF_CONDUCT.md) during all interactions.
-* Always search our [GitHub issue tracker](https://github.com/LawnchairLauncher/lawnchair/issues) to see if a bug has already been reported or a feature requested before opening a new issue.
-* Avoid using the issue tracker for personal support. If you need help, please visit our [community channels](https://docs.lawnchair.app/project-and-community/get-involved/community-channels) on Telegram or Discord.
+## Code contributions
 
-### Contributing non-code
+1. Create a branch from `kawaii-main`.
+2. Keep changes focused and preserve the upstream Apache 2.0 notices.
+3. Run `cargo test`, `./gradlew spotlessCheck`, and
+   `./gradlew assembleLawnWithQuickstepGithubDebug --no-configuration-cache`.
+4. For native changes, build and verify both `arm64-v8a` and `armeabi-v7a`.
+5. Complete the pull request verification checklist.
 
-You do not need to write code to make a significant impact on Lawnchair. We welcome and encourage several forms of non-code contributions:
+Do not commit signing keystores, passwords, `local.properties`, or generated build outputs.
+Release changes must retain the existing application ID and persistent release certificate.
 
-* You can help make Lawnchair accessible to a global audience by contributing translations through [Lawnchair on Crowdin](https://lawnchair.crowdin.com/lawnchair).
-* You can help make development sustainable by [donating to the project](https://opencollective.com/lawnchair/).
-* You can help maintain a clean and effective issue tracker by joining our [triaging issues](https://docs.lawnchair.app/community/get-involved/triage-issues).
-* You can help keep our documentation accurate and clear by contributing directly to our [documentation files](https://docs.lawnchair.app/community/get-involved/writing-documentation).
-
-### Contributing code
-
-Lawnchair is built on a highly complex, AOSP-derived foundation. Because of this, direct code contribution is challenging and may not be suitable for beginners. 
-
-Before setting up your environment or writing any code, please read our [onboarding preface](https://docs.lawnchair.app/developers) to understand the unique challenges of this codebase.
-
-If you are ready to write code, refer to [our official developer guides](https://docs.lawnchair.app/developers) on our documentation site:
-
-* [Setup your build environment](https://docs.lawnchair.app/developers/introduction/get-started)
-* [Understand our development workflow](https://docs.lawnchair.app/developers/standards/development-workflow)
-* [Follow code standards](https://docs.lawnchair.app/developers/standards/coding-standards)
+For questions and design discussion, use
+[GitHub Discussions](https://github.com/luissoto13256-creator/mochi-launcher/discussions).

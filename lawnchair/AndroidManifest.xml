@@ -72,7 +72,7 @@
             android:exported="true"
             android:label="@string/settings_button_text"
             android:icon="@mipmap/ic_settings"
-            android:theme="@style/Theme.Lawnchair"
+            android:theme="@style/Theme.Mochi"
             android:windowSoftInputMode="adjustResize"
             android:enableOnBackInvokedCallback="true">
             <intent-filter android:priority="1">
@@ -84,6 +84,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
+                <data android:scheme="mochi" android:host="settings" android:pathPrefix="/" />
                 <data android:scheme="lawnchair" android:host="settings" android:pathPrefix="/" />
                 <data android:scheme="mochi" android:host="settings" android:pathPrefix="/" />
             </intent-filter>
@@ -94,7 +95,7 @@
             android:icon="@mipmap/ic_launcher_home"
             android:name="app.lawnchair.gestures.ui.LawnchairShortcutActivity"
             android:exported="true"
-            android:theme="@style/Theme.Lawnchair">
+            android:theme="@style/Theme.Mochi">
             <intent-filter>
                 <action android:name="android.intent.action.CREATE_SHORTCUT" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -106,7 +107,7 @@
             android:autoRemoveFromRecents="true"
             android:excludeFromRecents="true"
             android:exported="true"
-            android:theme="@style/Theme.Lawnchair">
+            android:theme="@style/Theme.Mochi">
             <intent-filter>
                 <action android:name="app.lawnchair.START_ACTION" />
                 <category android:name="android.intent.category.DEFAULT" />

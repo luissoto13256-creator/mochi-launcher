@@ -132,17 +132,17 @@ final def buildCommit = providers.exec {
 final def ciBuild = System.getenv("CI") == "true"
 final def ciRef = System.getenv("GITHUB_REF") ?: ""
 final def ciRunNumber = System.getenv("GITHUB_RUN_NUMBER") ?: ""
-final def isReleaseBuild = ciBuild
-        && (ciRef.endsWith("-alpha")
-        || ciRef.endsWith("-beta")
-        || ciRef.endsWith("-rc")
-        || ciRef.endsWith("-stable"))
-final def devReleaseName = ciBuild ? "Dev.(#${ciRunNumber})" : "Dev.(${buildCommit})"
-
-final def version = "16"
-final def releaseName = "Beta 1"
-final def versionDisplayName = "${version}.${isReleaseBuild ? releaseName : devReleaseName}"
-final def majorVersion = versionDisplayName.split("\\.")[0]
+final def ciRunNumberInt = ciRunNumber.isInteger() ? ciRunNumber.toInteger() : 1
+final def isVersionTag = ciBuild && ciRef.startsWith("refs/tags/v")
+final def tagVersion = isVersionTag ? ciRef.substringAfterLast("/").substring(1) : null
+final def version = "1.0.0"
+final def buildDate = java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd"))
+final def versionDisplayName = isVersionTag
+        ? "${tagVersion}.build${ciRunNumberInt}"
+        : "${version}-nightly.${buildDate}.build${ciRunNumberInt}"
+final def majorVersion = isVersionTag ? tagVersion.tokenize(".")[0].tokenize("-")[0] : "1"
+// Keep new builds installable over the published 16-dev APKs (versionCode 1600020100).
+final def monotonicVersionCode = 1_600_020_100 + ciRunNumberInt
 
 final def quickstepMinSdk = "35"
 final def quickstepMaxSdk = "37"
@@ -150,11 +150,7 @@ final def quickstepMaxSdk = "37"
 android {
     namespace = "com.android.launcher3"
     defaultConfig {
-        /*
-         * Lawnchair Launcher 16.0 Beta 1.0
-         * see https://docs.lawnchair.app/developers/standards/development-workflow#versioning-scheme
-         */
-        versionCode = 16_00_02_01_00
+        versionCode = monotonicVersionCode
         versionName = "${versionDisplayName}"
         buildConfigField "String", "VERSION_DISPLAY_NAME", "\"${versionDisplayName}\""
         buildConfigField "String", "MAJOR_VERSION", "\"${majorVersion}\""
@@ -209,27 +205,26 @@ android {
         ].collect { proj.file(it) }
     }.flatten().findAll { it.exists() }.toArray()
 
-    def releaseSigning
-    try {
+    def releaseSigning = null
+    def keystorePropertiesFile = rootProject.file("keystore.properties")
+    if (keystorePropertiesFile.exists()) {
         def keystoreProperties = new Properties()
-        keystoreProperties.load(rootProject.file("keystore.properties").newInputStream())
+        keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
         releaseSigning = signingConfigs.create("release") {
             keyAlias = keystoreProperties['keyAlias']
             keyPassword = keystoreProperties['keyPassword']
             storeFile = rootProject.file(keystoreProperties['storeFile'])
             storePassword = keystoreProperties['storePassword']
         }
-    } catch (Exception ignored) {
-        releaseSigning = signingConfigs.debug
     }
 
     buildTypes {
         all {
-            signingConfig = releaseSigning
             pseudoLocalesEnabled = true
         }
 
         debug {
+            signingConfig = signingConfigs.debug
             applicationIdSuffix = ".debug"
             resValue("string", "derived_app_name", "Mochi Launcher (Debug)")
 
@@ -240,6 +235,11 @@ android {
         }
 
         release {
+            if (releaseSigning != null) {
+                signingConfig = releaseSigning
+            } else if (ciBuild) {
+                throw new GradleException("Release builds require the persistent Mochi release keystore.")
+            }
             resValue("string", "derived_app_name", "Mochi Launcher")
             minifyEnabled = true
             shrinkResources = true

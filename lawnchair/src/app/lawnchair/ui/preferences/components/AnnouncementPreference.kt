@@ -73,7 +73,7 @@ fun AnnouncementPreference() {
         liveInformation.announcements.filter { it.id !in dismissedAnnouncementIds }
     }
 
-    if (enabled && showAnnouncements) {
+    if (enabled && showAnnouncements && !endpoint.contains("lawnchair.app", ignoreCase = true)) {
         AnnouncementPreference(
             announcements = announcements,
             onDismiss = { announcement ->
@@ -289,7 +289,7 @@ private fun InfoPreferenceWithoutLinkPreview() {
 private fun InfoPreferenceWithLinkPreview() {
     AnnouncementPreferenceItemContent(
         text = "Very important announcement with a very important link",
-        url = "https://lawnchair.app/",
+        url = "https://github.com/luissoto13256-creator/mochi-launcher/releases",
         icon = Icons.Rounded.NewReleases,
     )
 }
