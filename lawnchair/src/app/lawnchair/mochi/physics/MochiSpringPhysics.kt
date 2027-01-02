@@ -30,10 +30,9 @@ import app.lawnchair.theme.ExpressiveThemeOverrides
  */
 object MochiSpringPhysics {
 
-    fun createSpringForce(finalPosition: Float): SpringForce =
-        SpringForce(finalPosition)
-            .setDampingRatio(ExpressiveThemeOverrides.SPRING_DAMPING_RATIO)
-            .setStiffness(ExpressiveThemeOverrides.SPRING_STIFFNESS)
+    fun createSpringForce(finalPosition: Float): SpringForce = SpringForce(finalPosition)
+        .setDampingRatio(ExpressiveThemeOverrides.SPRING_DAMPING_RATIO)
+        .setStiffness(ExpressiveThemeOverrides.SPRING_STIFFNESS)
 
     fun animatePopScale(view: View, fromScale: Float = 0.88f, toScale: Float = 1f) {
         val preferences = MochiPreferences.getInstance(view.context)
