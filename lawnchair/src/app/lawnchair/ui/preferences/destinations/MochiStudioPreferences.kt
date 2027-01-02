@@ -76,12 +76,14 @@ import kotlin.math.roundToInt
  */
 @Composable
 fun MochiPreferenceScaffold(
+    modifier: Modifier = Modifier,
     label: String,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     PreferenceLayout(
         label = label,
         backArrowVisible = true,
+        modifier = modifier,
     ) {
         Column(
             modifier = Modifier

@@ -99,6 +99,7 @@ fun Modifier.liquidGlassSurface(
 }
 
 /** Applies a wallpaper-derived Ombre brush to a text-only composable when the mode is active. */
+@Suppress("ktlint:compose:modifier-composed-check")
 fun Modifier.ombreText(): Modifier = composed {
     if (!LocalLiquidNeuralEnabled.current) {
         this

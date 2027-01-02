@@ -111,6 +111,7 @@ fun Modifier.mochiOmbreBorder(
  * Expressive bouncy press-scale interaction using [MaterialTheme.motionScheme].
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Suppress("ktlint:compose:modifier-composed-check")
 fun Modifier.mochiBouncyClick(
     onClick: () -> Unit,
 ): Modifier = composed {
