@@ -95,11 +95,12 @@ fun MochiPreferenceScaffold(
 
 @Composable
 private fun MochiExpressiveCard(
+    modifier: Modifier = Modifier,
     title: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(ExpressiveThemeOverrides.PreferenceCardCornerRadius),
         color = MaterialTheme.colorScheme.surfaceContainer,
         tonalElevation = 1.dp,

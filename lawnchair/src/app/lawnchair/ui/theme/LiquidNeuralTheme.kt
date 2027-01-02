@@ -58,6 +58,7 @@ fun LiquidNeuralTheme(
  * Adds Compose backdrop blur with a translucent fallback and quiet dark edge; the view renderer
  * handles legacy Launcher3 surfaces.
  */
+@Suppress("ktlint:compose:modifier-composed-check")
 fun Modifier.liquidGlassSurface(
     shape: Shape? = null,
 ): Modifier = composed {

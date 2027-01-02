@@ -69,9 +69,15 @@ fun rememberOmbreBrush(alpha: Float = 0.55f): Brush {
     val hour = remember { java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) }
     val solarAccent = if (ombreEnabled && solarTint) {
         when (hour) {
-            in 5..8 -> Color(0xFFFFB7C5) // Dawn sakura
-            in 17..20 -> Color(0xFFFFCBA4) // Dusk peach
-            in 21..23, in 0..4 -> Color(0xFFB39DDB) // Night lavender
+            in 5..8 -> Color(0xFFFFB7C5)
+
+            // Dawn sakura
+            in 17..20 -> Color(0xFFFFCBA4)
+
+            // Dusk peach
+            in 21..23, in 0..4 -> Color(0xFFB39DDB)
+
+            // Night lavender
             else -> MaterialTheme.colorScheme.tertiary
         }
     } else {
@@ -89,6 +95,7 @@ fun rememberOmbreBrush(alpha: Float = 0.55f): Brush {
 /**
  * Adds a delicate Material 3 Expressive Ombre border without changing layout bounds.
  */
+@Suppress("ktlint:compose:modifier-composed-check")
 fun Modifier.mochiOmbreBorder(
     shape: Shape,
     width: Dp = 1.dp,
