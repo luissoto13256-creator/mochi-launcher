@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.unit.dp
 import app.lawnchair.preferences.observeAsState
 import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.asState
@@ -55,18 +56,31 @@ fun LawnchairTheme(
 ) {
     val colorScheme = getColorScheme(darkTheme = darkTheme)
     val context = LocalContext.current
-    val typography = if (LocalInspectionMode.current) {
-        Typography
+    val (typography, dynamicShapes) = if (LocalInspectionMode.current) {
+        Typography to Shapes
     } else {
         val mochiPrefs = remember(context) { app.lawnchair.mochi.MochiPreferences.getInstance(context) }
         val roundness by mochiPrefs.fontRoundness.collectAsState()
-        rememberMochiTypography(roundness)
+        val neuralEnabled by mochiPrefs.neuralExpressiveEnabled.collectAsState()
+        val cornerDp by mochiPrefs.neuralContainerCornerDp.collectAsState()
+        val resolvedShapes = remember(neuralEnabled, cornerDp) {
+            if (neuralEnabled) {
+                Shapes.copy(
+                    medium = androidx.compose.foundation.shape.RoundedCornerShape((cornerDp * 0.6f).dp),
+                    large = androidx.compose.foundation.shape.RoundedCornerShape(cornerDp.dp),
+                    extraLarge = androidx.compose.foundation.shape.RoundedCornerShape((cornerDp + 4).coerceAtMost(42).dp),
+                )
+            } else {
+                Shapes
+            }
+        }
+        rememberMochiTypography(roundness) to resolvedShapes
     }
     MaterialExpressiveTheme(
         colorScheme = colorScheme,
         typography = typography,
         content = content,
-        shapes = Shapes,
+        shapes = dynamicShapes,
         motionScheme = MotionScheme.expressive(),
     )
 }

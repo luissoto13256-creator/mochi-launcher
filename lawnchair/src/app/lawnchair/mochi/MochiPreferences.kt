@@ -126,6 +126,66 @@ class MochiPreferences private constructor(context: Context) {
     private val _soundEffectsEnabled = MutableStateFlow(prefs.getBoolean(KEY_SOUNDS, false))
     val soundEffectsEnabled: StateFlow<Boolean> = _soundEffectsEnabled.asStateFlow()
 
+    // --- Neural Expressive UI (Experimental, Sin IA) ---
+    private val _neuralExpressiveEnabled = MutableStateFlow(prefs.getBoolean(KEY_NEURAL_EXPRESSIVE, false))
+    val neuralExpressiveEnabled: StateFlow<Boolean> = _neuralExpressiveEnabled.asStateFlow()
+
+    private val _neuralMotionProfile = MutableStateFlow(
+        NeuralMotionProfile.fromId(prefs.getString(KEY_NEURAL_MOTION_PROFILE, null)),
+    )
+    val neuralMotionProfile: StateFlow<NeuralMotionProfile> = _neuralMotionProfile.asStateFlow()
+
+    private val _neuralSpringStiffness = MutableStateFlow(prefs.getFloat(KEY_NEURAL_STIFFNESS, 1.0f))
+    val neuralSpringStiffness: StateFlow<Float> = _neuralSpringStiffness.asStateFlow()
+
+    private val _neuralScrollInertiaTilt = MutableStateFlow(prefs.getBoolean(KEY_NEURAL_SCROLL_TILT, true))
+    val neuralScrollInertiaTilt: StateFlow<Boolean> = _neuralScrollInertiaTilt.asStateFlow()
+
+    private val _neuralOmbreBorders = MutableStateFlow(prefs.getBoolean(KEY_NEURAL_OMBRE_BORDERS, true))
+    val neuralOmbreBorders: StateFlow<Boolean> = _neuralOmbreBorders.asStateFlow()
+
+    private val _neuralOmbreIntensity = MutableStateFlow(prefs.getFloat(KEY_NEURAL_OMBRE_INTENSITY, 0.65f))
+    val neuralOmbreIntensity: StateFlow<Float> = _neuralOmbreIntensity.asStateFlow()
+
+    private val _neuralSolarCycleTint = MutableStateFlow(prefs.getBoolean(KEY_NEURAL_SOLAR_TINT, true))
+    val neuralSolarCycleTint: StateFlow<Boolean> = _neuralSolarCycleTint.asStateFlow()
+
+    private val _neuralBatteryEcoDegradation = MutableStateFlow(prefs.getBoolean(KEY_NEURAL_BATTERY_ECO, true))
+    val neuralBatteryEcoDegradation: StateFlow<Boolean> = _neuralBatteryEcoDegradation.asStateFlow()
+
+    private val _neuralDynamicFontWeight = MutableStateFlow(prefs.getBoolean(KEY_NEURAL_DYNAMIC_FONT, true))
+    val neuralDynamicFontWeight: StateFlow<Boolean> = _neuralDynamicFontWeight.asStateFlow()
+
+    private val _neuralShapeMorphEnabled = MutableStateFlow(prefs.getBoolean(KEY_NEURAL_SHAPE_MORPH, true))
+    val neuralShapeMorphEnabled: StateFlow<Boolean> = _neuralShapeMorphEnabled.asStateFlow()
+
+    private val _neuralProgressiveBlur = MutableStateFlow(prefs.getBoolean(KEY_NEURAL_PROGRESSIVE_BLUR, true))
+    val neuralProgressiveBlur: StateFlow<Boolean> = _neuralProgressiveBlur.asStateFlow()
+
+    private val _neuralChromaticAberration = MutableStateFlow(prefs.getBoolean(KEY_NEURAL_CHROMATIC, true))
+    val neuralChromaticAberration: StateFlow<Boolean> = _neuralChromaticAberration.asStateFlow()
+
+    private val _neuralContainerCornerDp = MutableStateFlow(prefs.getInt(KEY_NEURAL_CORNER_DP, DEFAULT_NEURAL_CORNER_DP))
+    val neuralContainerCornerDp: StateFlow<Int> = _neuralContainerCornerDp.asStateFlow()
+
+    private val _neuralHeroMomentsLimit = MutableStateFlow(prefs.getInt(KEY_NEURAL_HERO_LIMIT, 2))
+    val neuralHeroMomentsLimit: StateFlow<Int> = _neuralHeroMomentsLimit.asStateFlow()
+
+    private val _neuralFloatingGlassDock = MutableStateFlow(prefs.getBoolean(KEY_NEURAL_FLOATING_DOCK, true))
+    val neuralFloatingGlassDock: StateFlow<Boolean> = _neuralFloatingGlassDock.asStateFlow()
+
+    private val _neuralConnectedDrawerToggles = MutableStateFlow(prefs.getBoolean(KEY_NEURAL_DRAWER_TOGGLES, true))
+    val neuralConnectedDrawerToggles: StateFlow<Boolean> = _neuralConnectedDrawerToggles.asStateFlow()
+
+    private val _neuralFolderChromaticHalo = MutableStateFlow(prefs.getBoolean(KEY_NEURAL_FOLDER_HALO, true))
+    val neuralFolderChromaticHalo: StateFlow<Boolean> = _neuralFolderChromaticHalo.asStateFlow()
+
+    private val _neuralQuickStepSprings = MutableStateFlow(prefs.getBoolean(KEY_NEURAL_QUICKSTEP_SPRINGS, true))
+    val neuralQuickStepSprings: StateFlow<Boolean> = _neuralQuickStepSprings.asStateFlow()
+
+    private val _neuralSyncHaptics = MutableStateFlow(prefs.getBoolean(KEY_NEURAL_SYNC_HAPTICS, true))
+    val neuralSyncHaptics: StateFlow<Boolean> = _neuralSyncHaptics.asStateFlow()
+
     fun registerListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
         prefs.registerOnSharedPreferenceChangeListener(listener)
     }
@@ -197,6 +257,126 @@ class MochiPreferences private constructor(context: Context) {
         _soundEffectsEnabled.value = enabled
     }
 
+    fun setNeuralExpressiveEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_NEURAL_EXPRESSIVE, enabled).apply()
+        _neuralExpressiveEnabled.value = enabled
+    }
+
+    fun setNeuralMotionProfile(profile: NeuralMotionProfile) {
+        prefs.edit().putString(KEY_NEURAL_MOTION_PROFILE, profile.id).apply()
+        _neuralMotionProfile.value = profile
+    }
+
+    fun setNeuralSpringStiffness(multiplier: Float) {
+        val clamped = multiplier.coerceIn(0.5f, 1.5f)
+        prefs.edit().putFloat(KEY_NEURAL_STIFFNESS, clamped).apply()
+        _neuralSpringStiffness.value = clamped
+    }
+
+    fun setNeuralScrollInertiaTilt(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_NEURAL_SCROLL_TILT, enabled).apply()
+        _neuralScrollInertiaTilt.value = enabled
+    }
+
+    fun setNeuralOmbreBorders(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_NEURAL_OMBRE_BORDERS, enabled).apply()
+        _neuralOmbreBorders.value = enabled
+    }
+
+    fun setNeuralOmbreIntensity(intensity: Float) {
+        val clamped = intensity.coerceIn(0.2f, 1.0f)
+        prefs.edit().putFloat(KEY_NEURAL_OMBRE_INTENSITY, clamped).apply()
+        _neuralOmbreIntensity.value = clamped
+    }
+
+    fun setNeuralSolarCycleTint(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_NEURAL_SOLAR_TINT, enabled).apply()
+        _neuralSolarCycleTint.value = enabled
+    }
+
+    fun setNeuralBatteryEcoDegradation(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_NEURAL_BATTERY_ECO, enabled).apply()
+        _neuralBatteryEcoDegradation.value = enabled
+    }
+
+    fun setNeuralDynamicFontWeight(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_NEURAL_DYNAMIC_FONT, enabled).apply()
+        _neuralDynamicFontWeight.value = enabled
+    }
+
+    fun setNeuralShapeMorphEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_NEURAL_SHAPE_MORPH, enabled).apply()
+        _neuralShapeMorphEnabled.value = enabled
+    }
+
+    fun setNeuralProgressiveBlur(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_NEURAL_PROGRESSIVE_BLUR, enabled).apply()
+        _neuralProgressiveBlur.value = enabled
+    }
+
+    fun setNeuralChromaticAberration(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_NEURAL_CHROMATIC, enabled).apply()
+        _neuralChromaticAberration.value = enabled
+    }
+
+    fun setNeuralContainerCornerDp(cornerDp: Int) {
+        val clamped = cornerDp.coerceIn(16, 40)
+        prefs.edit().putInt(KEY_NEURAL_CORNER_DP, clamped).apply()
+        _neuralContainerCornerDp.value = clamped
+    }
+
+    fun setNeuralHeroMomentsLimit(limit: Int) {
+        val clamped = limit.coerceIn(1, 2)
+        prefs.edit().putInt(KEY_NEURAL_HERO_LIMIT, clamped).apply()
+        _neuralHeroMomentsLimit.value = clamped
+    }
+
+    fun setNeuralFloatingGlassDock(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_NEURAL_FLOATING_DOCK, enabled).apply()
+        _neuralFloatingGlassDock.value = enabled
+    }
+
+    fun setNeuralConnectedDrawerToggles(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_NEURAL_DRAWER_TOGGLES, enabled).apply()
+        _neuralConnectedDrawerToggles.value = enabled
+    }
+
+    fun setNeuralFolderChromaticHalo(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_NEURAL_FOLDER_HALO, enabled).apply()
+        _neuralFolderChromaticHalo.value = enabled
+    }
+
+    fun setNeuralQuickStepSprings(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_NEURAL_QUICKSTEP_SPRINGS, enabled).apply()
+        _neuralQuickStepSprings.value = enabled
+    }
+
+    fun setNeuralSyncHaptics(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_NEURAL_SYNC_HAPTICS, enabled).apply()
+        _neuralSyncHaptics.value = enabled
+    }
+
+    fun resetNeuralExpressiveDefaults() {
+        setNeuralMotionProfile(NeuralMotionProfile.BALANCED)
+        setNeuralSpringStiffness(1.0f)
+        setNeuralScrollInertiaTilt(true)
+        setNeuralOmbreBorders(true)
+        setNeuralOmbreIntensity(0.65f)
+        setNeuralSolarCycleTint(true)
+        setNeuralBatteryEcoDegradation(true)
+        setNeuralDynamicFontWeight(true)
+        setNeuralShapeMorphEnabled(true)
+        setNeuralProgressiveBlur(true)
+        setNeuralChromaticAberration(true)
+        setNeuralContainerCornerDp(DEFAULT_NEURAL_CORNER_DP)
+        setNeuralHeroMomentsLimit(2)
+        setNeuralFloatingGlassDock(true)
+        setNeuralConnectedDrawerToggles(true)
+        setNeuralFolderChromaticHalo(true)
+        setNeuralQuickStepSprings(true)
+        setNeuralSyncHaptics(true)
+    }
+
     companion object {
         private const val PREFS_NAME = "mochi_prefs"
         private const val KEY_COLOR_PRESET = "mochi_color_preset"
@@ -211,9 +391,29 @@ class MochiPreferences private constructor(context: Context) {
         private const val KEY_SPRING_PHYSICS = "mochi_spring_physics"
         private const val KEY_PARTICLES = "mochi_particles"
         private const val KEY_SOUNDS = "mochi_sounds"
+        private const val KEY_NEURAL_EXPRESSIVE = "mochi_neural_expressive_enabled"
+        private const val KEY_NEURAL_MOTION_PROFILE = "mochi_neural_motion_profile"
+        private const val KEY_NEURAL_STIFFNESS = "mochi_neural_stiffness"
+        private const val KEY_NEURAL_SCROLL_TILT = "mochi_neural_scroll_tilt"
+        private const val KEY_NEURAL_OMBRE_BORDERS = "mochi_neural_ombre_borders"
+        private const val KEY_NEURAL_OMBRE_INTENSITY = "mochi_neural_ombre_intensity"
+        private const val KEY_NEURAL_SOLAR_TINT = "mochi_neural_solar_tint"
+        private const val KEY_NEURAL_BATTERY_ECO = "mochi_neural_battery_eco"
+        private const val KEY_NEURAL_DYNAMIC_FONT = "mochi_neural_dynamic_font"
+        private const val KEY_NEURAL_SHAPE_MORPH = "mochi_neural_shape_morph"
+        private const val KEY_NEURAL_PROGRESSIVE_BLUR = "mochi_neural_progressive_blur"
+        private const val KEY_NEURAL_CHROMATIC = "mochi_neural_chromatic"
+        private const val KEY_NEURAL_CORNER_DP = "mochi_neural_corner_dp"
+        private const val KEY_NEURAL_HERO_LIMIT = "mochi_neural_hero_limit"
+        private const val KEY_NEURAL_FLOATING_DOCK = "mochi_neural_floating_dock"
+        private const val KEY_NEURAL_DRAWER_TOGGLES = "mochi_neural_drawer_toggles"
+        private const val KEY_NEURAL_FOLDER_HALO = "mochi_neural_folder_halo"
+        private const val KEY_NEURAL_QUICKSTEP_SPRINGS = "mochi_neural_quickstep_springs"
+        private const val KEY_NEURAL_SYNC_HAPTICS = "mochi_neural_sync_haptics"
 
         const val DEFAULT_FONT_ROUNDNESS = 80
         const val DEFAULT_BLUR_RADIUS_DP = 25f
+        const val DEFAULT_NEURAL_CORNER_DP = 28
 
         @Volatile
         private var instance: MochiPreferences? = null
@@ -223,5 +423,16 @@ class MochiPreferences private constructor(context: Context) {
             instance ?: synchronized(this) {
                 instance ?: MochiPreferences(context).also { instance = it }
             }
+    }
+}
+
+enum class NeuralMotionProfile(val id: String) {
+    BALANCED("balanced"),
+    ELASTIC("elastic"),
+    SNAPPY("snappy"),
+    ;
+
+    companion object {
+        fun fromId(id: String?): NeuralMotionProfile = entries.firstOrNull { it.id == id } ?: BALANCED
     }
 }

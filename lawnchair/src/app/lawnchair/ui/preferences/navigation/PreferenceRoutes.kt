@@ -113,6 +113,11 @@ data object ExperimentalFeatures : PreferenceRootRoute, PreferenceDeepLink {
 }
 
 @Serializable
+data object NeuralExpressive : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/neural-expressive"
+}
+
+@Serializable
 data object Predictions : PreferenceRoute, PreferenceDeepLink {
     override val deepLink = "$URI/predictions"
 }

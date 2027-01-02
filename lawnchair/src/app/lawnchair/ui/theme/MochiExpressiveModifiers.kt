@@ -29,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -49,9 +50,34 @@ import androidx.compose.ui.unit.dp
  */
 @Composable
 fun rememberOmbreBrush(alpha: Float = 0.55f): Brush {
-    val primary = MaterialTheme.colorScheme.primary.copy(alpha = alpha)
-    val secondary = MaterialTheme.colorScheme.secondary.copy(alpha = alpha)
-    val tertiary = MaterialTheme.colorScheme.tertiary.copy(alpha = alpha)
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val prefs = remember(context) { app.lawnchair.mochi.MochiPreferences.getInstance(context) }
+    val neuralEnabled by prefs.neuralExpressiveEnabled.collectAsState()
+    val ombreBorders by prefs.neuralOmbreBorders.collectAsState()
+    val ombreIntensity by prefs.neuralOmbreIntensity.collectAsState()
+    val solarTint by prefs.neuralSolarCycleTint.collectAsState()
+
+    val effectiveAlpha = when {
+        neuralEnabled && !ombreBorders -> 0f
+        neuralEnabled -> (alpha * (ombreIntensity / 0.65f)).coerceIn(0.15f, 1f)
+        else -> alpha
+    }
+
+    val hour = remember { java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) }
+    val solarAccent = if (neuralEnabled && solarTint) {
+        when (hour) {
+            in 5..8 -> Color(0xFFFFB7C5) // Dawn sakura
+            in 17..20 -> Color(0xFFFFCBA4) // Dusk peach
+            in 21..23, in 0..4 -> Color(0xFFB39DDB) // Night lavender
+            else -> MaterialTheme.colorScheme.tertiary
+        }
+    } else {
+        MaterialTheme.colorScheme.tertiary
+    }
+
+    val primary = MaterialTheme.colorScheme.primary.copy(alpha = effectiveAlpha)
+    val secondary = MaterialTheme.colorScheme.secondary.copy(alpha = effectiveAlpha)
+    val tertiary = solarAccent.copy(alpha = effectiveAlpha)
     return remember(primary, secondary, tertiary) {
         Brush.horizontalGradient(listOf(primary, secondary, tertiary))
     }
