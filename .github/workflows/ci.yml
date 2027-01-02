@@ -50,7 +50,7 @@ jobs:
         with:
           cache-encryption-key: Da25KUVSE5jbGds2zXmfXw==
       - name: Build APK
-        run: ./gradlew ${{ matrix.build-variant }}
+        run: CI=false ./gradlew ${{ matrix.build-variant }}
       - name: Upload artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -94,7 +94,7 @@ jobs:
           distribution: 'zulu'
           java-version: 21
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-      - run: ./gradlew spotlessCheck
+      - run: CI=false ./gradlew spotlessCheck
 
   # Status check that is required in branch protection rules.
   final-status:
