@@ -27,8 +27,8 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.PopupWindow
 import androidx.annotation.RequiresApi
-import java.util.WeakHashMap
 import app.lawnchair.mochi.MochiPreferences
+import java.util.WeakHashMap
 
 /**
  * Unified Glassmorphism & Native Liquid Glass renderer for Mochi Launcher.
@@ -292,9 +292,8 @@ object MochiGlassRenderer {
 
     /** Returns true when system night mode is currently active for [context]. */
     @JvmStatic
-    fun isDarkTheme(context: Context): Boolean =
-        (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
-            android.content.res.Configuration.UI_MODE_NIGHT_YES
+    fun isDarkTheme(context: Context): Boolean = (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+        android.content.res.Configuration.UI_MODE_NIGHT_YES
 
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     private fun createLiquidGlassEffect(

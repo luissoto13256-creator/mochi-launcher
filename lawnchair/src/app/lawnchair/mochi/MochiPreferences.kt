@@ -443,10 +443,9 @@ class MochiPreferences private constructor(context: Context) {
         private var instance: MochiPreferences? = null
 
         @JvmStatic
-        fun getInstance(context: Context): MochiPreferences =
-            instance ?: synchronized(this) {
-                instance ?: MochiPreferences(context).also { instance = it }
-            }
+        fun getInstance(context: Context): MochiPreferences = instance ?: synchronized(this) {
+            instance ?: MochiPreferences(context).also { instance = it }
+        }
     }
 }
 
