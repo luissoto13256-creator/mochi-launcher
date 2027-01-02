@@ -19,6 +19,7 @@ package app.lawnchair.ui.preferences.destinations
 import android.os.Build
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -94,12 +95,21 @@ fun GlassBlurPreferences(
 /** How glass looks: the blur, how much of each surface's color stays, and the grain. */
 @Composable
 private fun GlassStyleGroup(prefs: PreferenceManager) {
+    val context = LocalContext.current
+    val mochiPrefs = remember(context) { app.lawnchair.mochi.MochiPreferences.getInstance(context) }
+    val materialGlass by mochiPrefs.materialGlassEnabled.collectAsState()
     val styleAdapter = prefs.glassBlurStyle.getAdapter()
     val textureAdapter = prefs.glassTextureEnabled.getAdapter()
     PreferenceGroup(
         heading = stringResource(id = R.string.style),
         description = stringResource(id = R.string.glass_blur_max_opacity_description),
     ) {
+        SwitchPreference(
+            checked = materialGlass,
+            onCheckedChange = mochiPrefs::setMaterialGlassEnabled,
+            label = stringResource(id = R.string.mochi_material_glass),
+            description = stringResource(id = R.string.mochi_material_glass_summary),
+        )
         ListPreference(
             adapter = styleAdapter,
             entries = glassStyleEntries,

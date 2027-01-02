@@ -30,13 +30,16 @@ import app.lawnchair.theme.ExpressiveThemeOverrides
  */
 object MochiSpringPhysics {
 
-    fun createSpringForce(finalPosition: Float): SpringForce =
-        SpringForce(finalPosition)
-            .setDampingRatio(ExpressiveThemeOverrides.SPRING_DAMPING_RATIO)
-            .setStiffness(ExpressiveThemeOverrides.SPRING_STIFFNESS)
+    fun createSpringForce(finalPosition: Float): SpringForce = SpringForce(finalPosition)
+        .setDampingRatio(ExpressiveThemeOverrides.SPRING_DAMPING_RATIO)
+        .setStiffness(ExpressiveThemeOverrides.SPRING_STIFFNESS)
 
     fun animatePopScale(view: View, fromScale: Float = 0.88f, toScale: Float = 1f) {
-        if (!MochiPreferences.getInstance(view.context).springPhysicsEnabled.value) {
+        val preferences = MochiPreferences.getInstance(view.context)
+        val springActive = preferences.springPhysicsEnabled.value ||
+            preferences.neuralExpressiveEnabled.value ||
+            preferences.liquidNeuralEnabled.value
+        if (!springActive) {
             view.scaleX = toScale
             view.scaleY = toScale
             return
@@ -54,7 +57,11 @@ object MochiSpringPhysics {
     }
 
     fun animateOverscrollBounce(view: View, offsetPx: Float) {
-        if (!MochiPreferences.getInstance(view.context).springPhysicsEnabled.value) {
+        val preferences = MochiPreferences.getInstance(view.context)
+        val springActive = preferences.springPhysicsEnabled.value ||
+            preferences.neuralExpressiveEnabled.value ||
+            preferences.liquidNeuralEnabled.value
+        if (!springActive) {
             view.translationY = 0f
             return
         }

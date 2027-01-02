@@ -20,7 +20,7 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import app.lawnchair.LawnchairLauncher
-import app.lawnchair.blur.GLASS_STYLE_STANDARD
+import app.lawnchair.blur.GLASS_STYLE_LIQUID
 import app.lawnchair.font.FontCache
 import app.lawnchair.util.getApkVersionComparison
 import app.lawnchair.util.isGestureNavContractCompatible
@@ -191,9 +191,9 @@ class PreferenceManager @Inject constructor(
     val wallpaperBlur = IntPref("pref_wallpaperBlur", 25, recreate)
     val wallpaperBlurFactorThreshold = FloatPref("pref_wallpaperBlurFactor", 3.0F, recreate)
 
-    // Glass & Blur (blur-engine). Everything is off unless the master switch is on.
-    val glassBlurEnabled = BoolPref("pref_glassBlurEnabled", false, recreate)
-    val glassBlurStyle = StringPref("pref_glassBlurStyle", GLASS_STYLE_STANDARD, recreate)
+    // MaterialGlass & Liquid Glass surfaces use the renderer with automatic platform fallback.
+    val glassBlurEnabled = BoolPref("pref_glassBlurEnabled", true, recreate)
+    val glassBlurStyle = StringPref("pref_glassBlurStyle", GLASS_STYLE_LIQUID, recreate)
     val glassBlurRadius = IntPref("pref_glassBlurRadius", 24, recreate)
     val glassMaxOpacity = IntPref("pref_glassMaxOpacity", 80, recreate)
     val glassTextureEnabled = BoolPref("pref_glassTextureEnabled", false, recreate)

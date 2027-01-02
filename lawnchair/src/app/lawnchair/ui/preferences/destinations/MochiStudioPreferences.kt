@@ -77,11 +77,13 @@ import kotlin.math.roundToInt
 @Composable
 fun MochiPreferenceScaffold(
     label: String,
+    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     PreferenceLayout(
         label = label,
         backArrowVisible = true,
+        modifier = modifier,
     ) {
         Column(
             modifier = Modifier
@@ -95,11 +97,12 @@ fun MochiPreferenceScaffold(
 
 @Composable
 private fun MochiExpressiveCard(
+    modifier: Modifier = Modifier,
     title: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(ExpressiveThemeOverrides.PreferenceCardCornerRadius),
         color = MaterialTheme.colorScheme.surfaceContainer,
         tonalElevation = 1.dp,
@@ -151,7 +154,9 @@ private fun MochiToggleRow(
 }
 
 @Composable
-fun MochiStudioPreferences() {
+fun MochiStudioPreferences(
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
     val prefs = remember(context) { MochiPreferences.getInstance(context) }
 
@@ -159,6 +164,11 @@ fun MochiStudioPreferences() {
     val fontRoundness by prefs.fontRoundness.collectAsState()
     val universalBlur by prefs.universalBlurEnabled.collectAsState()
     val liquidGlass by prefs.liquidGlassEnabled.collectAsState()
+    val materialGlass by prefs.materialGlassEnabled.collectAsState()
+    val materialGlassIntensity by prefs.materialGlassIntensity.collectAsState()
+    val liquidNeural by prefs.liquidNeuralEnabled.collectAsState()
+    val liquidGlassIntensity by prefs.liquidGlassIntensity.collectAsState()
+    val neuralEnabled by prefs.neuralExpressiveEnabled.collectAsState()
     val blurRadiusDp by prefs.blurRadiusDp.collectAsState()
     val companionEnabled by prefs.companionEnabled.collectAsState()
     val stickerMode by prefs.stickerModeEnabled.collectAsState()
@@ -167,10 +177,14 @@ fun MochiStudioPreferences() {
     val springPhysics by prefs.springPhysicsEnabled.collectAsState()
     val particles by prefs.celebratoryParticlesEnabled.collectAsState()
     val soundsEnabled by prefs.soundEffectsEnabled.collectAsState()
+    val navController = app.lawnchair.ui.preferences.LocalNavController.current
 
     val mascotState = remember(context) { MochiCompanionState.readFromSystem(context) }
 
-    MochiPreferenceScaffold(label = stringResource(R.string.mochi_studio_title)) {
+    MochiPreferenceScaffold(
+        label = stringResource(R.string.mochi_studio_title),
+        modifier = modifier,
+    ) {
         // Hero card: Live Mochi Mascot preview & Rust engine badge
         Surface(
             modifier = Modifier
@@ -280,8 +294,70 @@ fun MochiStudioPreferences() {
             )
         }
 
-        // Universal Blur & Native Liquid Glass card
+        // MaterialGlass (Rahkeen), Liquid Neural & Universal Blur card
         MochiExpressiveCard(title = stringResource(R.string.mochi_section_glass)) {
+            app.lawnchair.mochi.materialglass.MaterialGlassPreviewCard(
+                enabled = materialGlass,
+                intensity = materialGlassIntensity,
+            )
+            val badgeRes = when {
+                !materialGlass -> R.string.mochi_material_glass_badge_off
+                app.lawnchair.mochi.materialglass.isMaterialGlassShaderSupported -> R.string.mochi_material_glass_badge_on
+                else -> R.string.mochi_material_glass_badge_fallback
+            }
+            MochiExpressivePillBadge(
+                text = stringResource(badgeRes),
+                containerColor = if (materialGlass) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerHighest
+                },
+                contentColor = if (materialGlass) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            )
+            MochiToggleRow(
+                title = stringResource(R.string.mochi_material_glass),
+                summary = stringResource(R.string.mochi_material_glass_summary),
+                checked = materialGlass,
+                onCheckedChange = {
+                    MochiSoundManager.playPop(context)
+                    prefs.setMaterialGlassEnabled(it)
+                },
+            )
+            if (materialGlass) {
+                Text(
+                    text = "${stringResource(R.string.mochi_material_glass_intensity)}: ${(materialGlassIntensity * 100).roundToInt()}%",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Slider(
+                    value = materialGlassIntensity,
+                    onValueChange = prefs::setMaterialGlassIntensity,
+                    valueRange = 0f..1f,
+                )
+            }
+            MochiToggleRow(
+                title = stringResource(R.string.liquid_neural_mode_toggle),
+                summary = stringResource(R.string.liquid_neural_mode_toggle_summary),
+                checked = liquidNeural,
+                onCheckedChange = {
+                    MochiSoundManager.playPop(context)
+                    prefs.setLiquidNeuralEnabled(it)
+                },
+            )
+            if (liquidNeural) {
+                Text(
+                    text = "${stringResource(R.string.liquid_neural_glass_intensity)}: ${(liquidGlassIntensity * 100).roundToInt()}%",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Slider(
+                    value = liquidGlassIntensity,
+                    onValueChange = prefs::setLiquidGlassIntensity,
+                    valueRange = 0f..1f,
+                )
+            }
             MochiToggleRow(
                 title = stringResource(R.string.mochi_universal_blur),
                 summary = stringResource(R.string.mochi_universal_blur_summary),
@@ -303,6 +379,27 @@ fun MochiStudioPreferences() {
                 onValueChange = prefs::setBlurRadiusDp,
                 valueRange = 4f..48f,
             )
+        }
+
+        // Neural Expressive UI (Promoted to Stable)
+        MochiExpressiveCard(title = stringResource(R.string.mochi_neural_section_title)) {
+            MochiToggleRow(
+                title = stringResource(R.string.mochi_neural_master_toggle),
+                summary = stringResource(R.string.mochi_neural_master_summary),
+                checked = neuralEnabled,
+                onCheckedChange = {
+                    MochiSoundManager.playPop(context)
+                    prefs.setNeuralExpressiveEnabled(it)
+                },
+            )
+            if (neuralEnabled) {
+                FilledTonalButton(
+                    onClick = { navController.navigate(app.lawnchair.ui.preferences.navigation.NeuralExpressive) },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(R.string.mochi_neural_configure_label))
+                }
+            }
         }
 
         // Mascot, Icons & Spring Motion card

@@ -43,8 +43,8 @@ class NightlyBuildsRepository(
                     .asSequence()
                     .mapNotNull { release ->
                         val asset = release.assets.firstOrNull {
-                            it.name.endsWith(".apk", ignoreCase = true)
-                                && it.name.startsWith("MochiLauncher", ignoreCase = true)
+                            it.name.endsWith(".apk", ignoreCase = true) &&
+                                it.name.startsWith("MochiLauncher", ignoreCase = true)
                         }
                         asset?.let { release to it }
                     }

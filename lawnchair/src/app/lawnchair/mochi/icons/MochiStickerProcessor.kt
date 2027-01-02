@@ -56,7 +56,7 @@ object MochiStickerProcessor {
         } else {
             ExpressiveThemeOverrides.STICKER_WHITE_ARGB
         }
-        val cacheKey = "$key|${sizePx}|$outlineColor"
+        val cacheKey = "$key|$sizePx|$outlineColor"
         cache.get(cacheKey)?.let { cached ->
             return BitmapDrawable(context.resources, cached)
         }

@@ -294,8 +294,11 @@ public abstract class ArrowPopup<T extends Context & ActivityContext>
 
     /** LC: A popup item background with the corners of {@code shape}, as glass when glass is on for popups. */
     private Drawable newItemBackground(GradientDrawable shape) {
-        if (app.lawnchair.mochi.MochiPreferences.getInstance(getContext())
-                .getUniversalBlurEnabled().getValue()) {
+        app.lawnchair.mochi.MochiPreferences mochiPreferences =
+                app.lawnchair.mochi.MochiPreferences.getInstance(getContext());
+        if (mochiPreferences.getUniversalBlurEnabled().getValue()
+                || mochiPreferences.getMaterialGlassEnabled().getValue()
+                || mochiPreferences.getLiquidNeuralEnabled().getValue()) {
             boolean isDark = app.lawnchair.mochi.blur.MochiGlassRenderer.isDarkTheme(getContext());
             GradientDrawable glass = app.lawnchair.mochi.blur.MochiGlassRenderer
                     .createGlassDrawable(getContext(), isDark, 24f, true, false);
@@ -393,9 +396,12 @@ public abstract class ArrowPopup<T extends Context & ActivityContext>
 
     protected void updateArrowColor() {
         if (!Gravity.isVertical(mGravity)) {
-            android.graphics.drawable.GradientDrawable arrowGlass =
-                    app.lawnchair.mochi.MochiPreferences.getInstance(getContext())
-                            .getUniversalBlurEnabled().getValue()
+            app.lawnchair.mochi.MochiPreferences arrowPrefs =
+                    app.lawnchair.mochi.MochiPreferences.getInstance(getContext());
+            boolean useArrowGlass = arrowPrefs.getUniversalBlurEnabled().getValue()
+                    || arrowPrefs.getMaterialGlassEnabled().getValue()
+                    || arrowPrefs.getLiquidNeuralEnabled().getValue();
+            android.graphics.drawable.GradientDrawable arrowGlass = useArrowGlass
                     ? app.lawnchair.mochi.blur.MochiGlassRenderer.createGlassDrawable(
                             getContext(),
                             app.lawnchair.mochi.blur.MochiGlassRenderer.isDarkTheme(getContext()),

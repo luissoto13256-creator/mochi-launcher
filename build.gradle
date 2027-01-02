@@ -235,9 +235,12 @@ android {
         }
 
         release {
+            def requiresReleaseSigning = ciBuild && gradle.startParameter.taskNames.any {
+                it.toLowerCase(java.util.Locale.ROOT).contains("release")
+            }
             if (releaseSigning != null) {
                 signingConfig = releaseSigning
-            } else if (ciBuild) {
+            } else if (requiresReleaseSigning) {
                 throw new GradleException("Release builds require the persistent Mochi release keystore.")
             }
             resValue("string", "derived_app_name", "Mochi Launcher")

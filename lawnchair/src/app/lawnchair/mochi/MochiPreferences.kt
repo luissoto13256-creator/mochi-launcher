@@ -98,8 +98,24 @@ class MochiPreferences private constructor(context: Context) {
     private val _universalBlurEnabled = MutableStateFlow(prefs.getBoolean(KEY_UNIVERSAL_BLUR, true))
     val universalBlurEnabled: StateFlow<Boolean> = _universalBlurEnabled.asStateFlow()
 
-    private val _liquidGlassEnabled = MutableStateFlow(prefs.getBoolean(KEY_LIQUID_GLASS, false))
+    private val _liquidGlassEnabled = MutableStateFlow(prefs.getBoolean(KEY_LIQUID_GLASS, true))
     val liquidGlassEnabled: StateFlow<Boolean> = _liquidGlassEnabled.asStateFlow()
+
+    private val _materialGlassEnabled = MutableStateFlow(prefs.getBoolean(KEY_MATERIAL_GLASS, true))
+    val materialGlassEnabled: StateFlow<Boolean> = _materialGlassEnabled.asStateFlow()
+
+    private val _materialGlassIntensity = MutableStateFlow(
+        prefs.getFloat(KEY_MATERIAL_GLASS_INTENSITY, DEFAULT_MATERIAL_GLASS_INTENSITY),
+    )
+    val materialGlassIntensity: StateFlow<Float> = _materialGlassIntensity.asStateFlow()
+
+    private val _liquidNeuralEnabled = MutableStateFlow(prefs.getBoolean(KEY_LIQUID_NEURAL, true))
+    val liquidNeuralEnabled: StateFlow<Boolean> = _liquidNeuralEnabled.asStateFlow()
+
+    private val _liquidGlassIntensity = MutableStateFlow(
+        prefs.getFloat(KEY_LIQUID_GLASS_INTENSITY, DEFAULT_LIQUID_GLASS_INTENSITY),
+    )
+    val liquidGlassIntensity: StateFlow<Float> = _liquidGlassIntensity.asStateFlow()
 
     private val _blurRadiusDp = MutableStateFlow(prefs.getFloat(KEY_BLUR_RADIUS_DP, DEFAULT_BLUR_RADIUS_DP))
     val blurRadiusDp: StateFlow<Float> = _blurRadiusDp.asStateFlow()
@@ -126,8 +142,8 @@ class MochiPreferences private constructor(context: Context) {
     private val _soundEffectsEnabled = MutableStateFlow(prefs.getBoolean(KEY_SOUNDS, false))
     val soundEffectsEnabled: StateFlow<Boolean> = _soundEffectsEnabled.asStateFlow()
 
-    // --- Neural Expressive UI (Experimental, Sin IA) ---
-    private val _neuralExpressiveEnabled = MutableStateFlow(prefs.getBoolean(KEY_NEURAL_EXPRESSIVE, false))
+    // --- Neural Expressive UI (Stable, Deterministic, No AI) ---
+    private val _neuralExpressiveEnabled = MutableStateFlow(prefs.getBoolean(KEY_NEURAL_EXPRESSIVE, true))
     val neuralExpressiveEnabled: StateFlow<Boolean> = _neuralExpressiveEnabled.asStateFlow()
 
     private val _neuralMotionProfile = MutableStateFlow(
@@ -209,17 +225,46 @@ class MochiPreferences private constructor(context: Context) {
     fun setUniversalBlurEnabled(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_UNIVERSAL_BLUR, enabled).apply()
         _universalBlurEnabled.value = enabled
+        app.lawnchair.mochi.blur.MochiGlassRenderer.refreshRegisteredViews()
     }
 
     fun setLiquidGlassEnabled(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_LIQUID_GLASS, enabled).apply()
         _liquidGlassEnabled.value = enabled
+        app.lawnchair.mochi.blur.MochiGlassRenderer.refreshRegisteredViews()
+    }
+
+    fun setMaterialGlassEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_MATERIAL_GLASS, enabled).apply()
+        _materialGlassEnabled.value = enabled
+        app.lawnchair.mochi.blur.MochiGlassRenderer.refreshRegisteredViews()
+    }
+
+    fun setMaterialGlassIntensity(intensity: Float) {
+        val clamped = intensity.coerceIn(0f, 1f)
+        prefs.edit().putFloat(KEY_MATERIAL_GLASS_INTENSITY, clamped).apply()
+        _materialGlassIntensity.value = clamped
+        app.lawnchair.mochi.blur.MochiGlassRenderer.refreshRegisteredViews()
+    }
+
+    fun setLiquidNeuralEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_LIQUID_NEURAL, enabled).apply()
+        _liquidNeuralEnabled.value = enabled
+        app.lawnchair.mochi.blur.MochiGlassRenderer.refreshRegisteredViews()
+    }
+
+    fun setLiquidGlassIntensity(intensity: Float) {
+        val clamped = intensity.coerceIn(0f, 1f)
+        prefs.edit().putFloat(KEY_LIQUID_GLASS_INTENSITY, clamped).apply()
+        _liquidGlassIntensity.value = clamped
+        app.lawnchair.mochi.blur.MochiGlassRenderer.refreshRegisteredViews()
     }
 
     fun setBlurRadiusDp(radiusDp: Float) {
         val clamped = radiusDp.coerceIn(4f, 48f)
         prefs.edit().putFloat(KEY_BLUR_RADIUS_DP, clamped).apply()
         _blurRadiusDp.value = clamped
+        app.lawnchair.mochi.blur.MochiGlassRenderer.refreshRegisteredViews()
     }
 
     fun setCompanionEnabled(enabled: Boolean) {
@@ -383,6 +428,10 @@ class MochiPreferences private constructor(context: Context) {
         private const val KEY_FONT_ROUNDNESS = "mochi_font_roundness"
         private const val KEY_UNIVERSAL_BLUR = "mochi_universal_blur"
         private const val KEY_LIQUID_GLASS = "mochi_liquid_glass"
+        private const val KEY_MATERIAL_GLASS = "mochi_material_glass_enabled"
+        private const val KEY_MATERIAL_GLASS_INTENSITY = "mochi_material_glass_intensity"
+        private const val KEY_LIQUID_NEURAL = "mochi_experimental_liquid_neural"
+        private const val KEY_LIQUID_GLASS_INTENSITY = "mochi_liquid_glass_intensity"
         private const val KEY_BLUR_RADIUS_DP = "mochi_blur_radius_dp"
         private const val KEY_COMPANION_ENABLED = "mochi_companion_enabled"
         private const val KEY_STICKER_MODE = "mochi_sticker_mode"
@@ -413,16 +462,17 @@ class MochiPreferences private constructor(context: Context) {
 
         const val DEFAULT_FONT_ROUNDNESS = 80
         const val DEFAULT_BLUR_RADIUS_DP = 25f
+        const val DEFAULT_MATERIAL_GLASS_INTENSITY = 0.70f
+        const val DEFAULT_LIQUID_GLASS_INTENSITY = 0.65f
         const val DEFAULT_NEURAL_CORNER_DP = 28
 
         @Volatile
         private var instance: MochiPreferences? = null
 
         @JvmStatic
-        fun getInstance(context: Context): MochiPreferences =
-            instance ?: synchronized(this) {
-                instance ?: MochiPreferences(context).also { instance = it }
-            }
+        fun getInstance(context: Context): MochiPreferences = instance ?: synchronized(this) {
+            instance ?: MochiPreferences(context).also { instance = it }
+        }
     }
 }
 
