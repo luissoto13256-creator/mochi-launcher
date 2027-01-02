@@ -338,8 +338,11 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         final DeviceProfile dp = mActivityContext.getDeviceProfile();
         final int paddingLeftRight = dp.folderContentPaddingLeftRight;
 
-        boolean mochiBlur = app.lawnchair.mochi.MochiPreferences.getInstance(getContext())
-                .getUniversalBlurEnabled().getValue();
+        app.lawnchair.mochi.MochiPreferences mochiPreferences =
+                app.lawnchair.mochi.MochiPreferences.getInstance(getContext());
+        boolean mochiBlur = mochiPreferences.getUniversalBlurEnabled().getValue()
+                || mochiPreferences.getMaterialGlassEnabled().getValue()
+                || mochiPreferences.getLiquidNeuralEnabled().getValue();
         if (mochiBlur) {
             boolean isDark = app.lawnchair.mochi.blur.MochiGlassRenderer.isDarkTheme(getContext());
             mBackground = app.lawnchair.mochi.blur.MochiGlassRenderer

@@ -53,22 +53,31 @@ fun rememberOmbreBrush(alpha: Float = 0.55f): Brush {
     val context = androidx.compose.ui.platform.LocalContext.current
     val prefs = remember(context) { app.lawnchair.mochi.MochiPreferences.getInstance(context) }
     val neuralEnabled by prefs.neuralExpressiveEnabled.collectAsState()
+    val liquidNeuralEnabled by prefs.liquidNeuralEnabled.collectAsState()
     val ombreBorders by prefs.neuralOmbreBorders.collectAsState()
     val ombreIntensity by prefs.neuralOmbreIntensity.collectAsState()
     val solarTint by prefs.neuralSolarCycleTint.collectAsState()
+    val ombreEnabled = neuralEnabled || liquidNeuralEnabled
 
     val effectiveAlpha = when {
-        neuralEnabled && !ombreBorders -> 0f
-        neuralEnabled -> (alpha * (ombreIntensity / 0.65f)).coerceIn(0.15f, 1f)
+        neuralEnabled && !liquidNeuralEnabled && !ombreBorders -> 0f
+        neuralEnabled && !liquidNeuralEnabled -> (alpha * (ombreIntensity / 0.65f)).coerceIn(0.15f, 1f)
+        liquidNeuralEnabled && !ombreBorders -> (alpha * 0.45f).coerceIn(0.12f, 1f)
         else -> alpha
     }
 
     val hour = remember { java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) }
-    val solarAccent = if (neuralEnabled && solarTint) {
+    val solarAccent = if (ombreEnabled && solarTint) {
         when (hour) {
-            in 5..8 -> Color(0xFFFFB7C5) // Dawn sakura
-            in 17..20 -> Color(0xFFFFCBA4) // Dusk peach
-            in 21..23, in 0..4 -> Color(0xFFB39DDB) // Night lavender
+            in 5..8 -> Color(0xFFFFB7C5)
+
+            // Dawn sakura
+            in 17..20 -> Color(0xFFFFCBA4)
+
+            // Dusk peach
+            in 21..23, in 0..4 -> Color(0xFFB39DDB)
+
+            // Night lavender
             else -> MaterialTheme.colorScheme.tertiary
         }
     } else {
@@ -79,13 +88,14 @@ fun rememberOmbreBrush(alpha: Float = 0.55f): Brush {
     val secondary = MaterialTheme.colorScheme.secondary.copy(alpha = effectiveAlpha)
     val tertiary = solarAccent.copy(alpha = effectiveAlpha)
     return remember(primary, secondary, tertiary) {
-        Brush.horizontalGradient(listOf(primary, secondary, tertiary))
+        Brush.linearGradient(listOf(primary, secondary, tertiary))
     }
 }
 
 /**
  * Adds a delicate Material 3 Expressive Ombre border without changing layout bounds.
  */
+@Suppress("ktlint:compose:modifier-composed-check")
 fun Modifier.mochiOmbreBorder(
     shape: Shape,
     width: Dp = 1.dp,
@@ -101,6 +111,7 @@ fun Modifier.mochiOmbreBorder(
  * Expressive bouncy press-scale interaction using [MaterialTheme.motionScheme].
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Suppress("ktlint:compose:modifier-composed-check")
 fun Modifier.mochiBouncyClick(
     onClick: () -> Unit,
 ): Modifier = composed {

@@ -27,6 +27,7 @@ import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.drawable.GradientDrawable;
@@ -119,6 +120,8 @@ public class Hotseat extends FrameLayout implements Insettable {
     private final int mPageIndicatorHeight;
 
     private final ActivityContext mActivity;
+    private final SharedPreferences.OnSharedPreferenceChangeListener mMochiPreferenceListener =
+            (sharedPreferences, key) -> post(this::setUpBackground);
 
     PreferenceManager2 preferenceManager2;
     PreferenceManager preferenceManager;
@@ -204,10 +207,27 @@ public class Hotseat extends FrameLayout implements Insettable {
         setClipToPadding(false);
     }
 
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        app.lawnchair.mochi.MochiPreferences.getInstance(getContext())
+                .registerListener(mMochiPreferenceListener);
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        app.lawnchair.mochi.MochiPreferences.getInstance(getContext())
+                .unregisterListener(mMochiPreferenceListener);
+        super.onDetachedFromWindow();
+    }
+
     private void setUpBackground() {
         // Mochi Launcher: floating translucent pill dock with adaptive sw600dp/sw720dp radii.
-        boolean mochiBlur = app.lawnchair.mochi.MochiPreferences.getInstance(getContext())
-                .getUniversalBlurEnabled().getValue();
+        app.lawnchair.mochi.MochiPreferences mochiPreferences =
+                app.lawnchair.mochi.MochiPreferences.getInstance(getContext());
+        boolean mochiBlur = mochiPreferences.getUniversalBlurEnabled().getValue()
+                || mochiPreferences.getMaterialGlassEnabled().getValue()
+                || mochiPreferences.getLiquidNeuralEnabled().getValue();
         boolean customBg = preferenceManager.getHotseatBG().get();
         if (!customBg && !mochiBlur) {
             setBackground(null);

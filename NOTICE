@@ -41,3 +41,11 @@ by the following projects under the Apache License, Version 2.0:
    - Spring physics helpers, celebratory folder merge particles, and optional
      synthesized micro-sound effects (pop/chime)
    - Mochi Studio Compose settings screen & universal blur helpers
+
+4. Rahkeen/MaterialGlass (MIT License)
+   Copyright (c) 2026 Rikin Marfatia
+   https://github.com/Rahkeen/MaterialGlass
+   Ported into lawnchair/src/app/lawnchair/mochi/materialglass/ under the MIT License
+   (smooth-union SDF AGSL glass shader, GlassScope, GlassGroup, GlassAppearance, and
+   interactive preview surface).
+

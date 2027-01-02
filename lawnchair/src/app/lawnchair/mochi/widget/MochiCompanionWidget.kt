@@ -80,14 +80,20 @@ data class MochiCompanionState(
  */
 object MochiMascotRenderer {
 
-    private val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = 0xFFFFF8F4.toInt() }
+    private val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = 0xFFFFF8F4.toInt()
+    }
     private val outlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
         color = 0xFFF4B6C2.toInt()
     }
-    private val blushPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = 0xBFFF9EB5.toInt() }
+    private val blushPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = 0xBFFF9EB5.toInt()
+    }
     private val facePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
         strokeCap = Paint.Cap.ROUND
@@ -100,11 +106,26 @@ object MochiMascotRenderer {
         strokeJoin = Paint.Join.ROUND
         color = 0xFF4A3F4B.toInt()
     }
-    private val leafPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = 0xFF8FD9B6.toInt() }
-    private val sparklePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = 0xFFFFD166.toInt() }
-    private val sweatPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = 0xFF90D5FF.toInt() }
-    private val hatPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = 0xFFB8C0FF.toInt() }
-    private val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = 0xB3FFFFFF.toInt() }
+    private val leafPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = 0xFF8FD9B6.toInt()
+    }
+    private val sparklePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = 0xFFFFD166.toInt()
+    }
+    private val sweatPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = 0xFF90D5FF.toInt()
+    }
+    private val hatPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = 0xFFB8C0FF.toInt()
+    }
+    private val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = 0xB3FFFFFF.toInt()
+    }
     private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x45E2B8C6 }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = 0xFF7B6E82.toInt()
@@ -179,8 +200,14 @@ object MochiMascotRenderer {
         when (mood) {
             MochiMood.HAPPY -> {
                 // Smiling curved eyes ^ ^
-                val leftEye = Path().apply { moveTo(36f, 53f); quadTo(40f, 47f, 44f, 53f) }
-                val rightEye = Path().apply { moveTo(56f, 53f); quadTo(60f, 47f, 64f, 53f) }
+                val leftEye = Path().apply {
+                    moveTo(36f, 53f)
+                    quadTo(40f, 47f, 44f, 53f)
+                }
+                val rightEye = Path().apply {
+                    moveTo(56f, 53f)
+                    quadTo(60f, 47f, 64f, 53f)
+                }
                 canvas.drawPath(leftEye, faceStrokePaint)
                 canvas.drawPath(rightEye, faceStrokePaint)
                 val smile = Path().apply {
@@ -190,26 +217,35 @@ object MochiMascotRenderer {
                 }
                 canvas.drawPath(smile, faceStrokePaint)
             }
+
             MochiMood.CHARGING -> {
                 canvas.drawCircle(40f, 52f, 3.6f, facePaint)
                 canvas.drawCircle(60f, 52f, 3.6f, facePaint)
                 canvas.drawCircle(39f, 50.6f, 1.3f, highlightPaint)
                 canvas.drawCircle(59f, 50.6f, 1.3f, highlightPaint)
-                val smile = Path().apply { moveTo(44f, 58f); quadTo(50f, 66f, 56f, 58f) }
+                val smile = Path().apply {
+                    moveTo(44f, 58f)
+                    quadTo(50f, 66f, 56f, 58f)
+                }
                 canvas.drawPath(smile, faceStrokePaint)
                 // Sparkles
                 drawSparkle(canvas, 18f, 32f, 5.5f)
                 drawSparkle(canvas, 82f, 28f, 6f)
                 drawSparkle(canvas, 86f, 48f, 3.8f)
             }
+
             MochiMood.CALM -> {
                 canvas.drawOval(RectF(37f, 48f, 43f, 56f), facePaint)
                 canvas.drawOval(RectF(57f, 48f, 63f, 56f), facePaint)
                 canvas.drawCircle(39f, 50.4f, 1.2f, highlightPaint)
                 canvas.drawCircle(59f, 50.4f, 1.2f, highlightPaint)
-                val smile = Path().apply { moveTo(46f, 59f); quadTo(50f, 62f, 54f, 59f) }
+                val smile = Path().apply {
+                    moveTo(46f, 59f)
+                    quadTo(50f, 62f, 54f, 59f)
+                }
                 canvas.drawPath(smile, faceStrokePaint)
             }
+
             MochiMood.SLEEPY -> {
                 canvas.drawLine(36f, 53f, 44f, 54f, faceStrokePaint)
                 canvas.drawLine(56f, 54f, 64f, 53f, faceStrokePaint)
@@ -223,9 +259,16 @@ object MochiMascotRenderer {
                 }
                 canvas.drawPath(drop, sweatPaint)
             }
+
             MochiMood.NIGHT -> {
-                val leftClosed = Path().apply { moveTo(36f, 52f); quadTo(40f, 56f, 44f, 52f) }
-                val rightClosed = Path().apply { moveTo(56f, 52f); quadTo(60f, 56f, 64f, 52f) }
+                val leftClosed = Path().apply {
+                    moveTo(36f, 52f)
+                    quadTo(40f, 56f, 44f, 52f)
+                }
+                val rightClosed = Path().apply {
+                    moveTo(56f, 52f)
+                    quadTo(60f, 56f, 64f, 52f)
+                }
                 canvas.drawPath(leftClosed, faceStrokePaint)
                 canvas.drawPath(rightClosed, faceStrokePaint)
                 canvas.drawCircle(50f, 60f, 1.8f, faceStrokePaint)
@@ -275,10 +318,12 @@ class MochiCompanionView @JvmOverloads constructor(
         override fun onReceive(ctx: Context, intent: Intent) {
             when (intent.action) {
                 Intent.ACTION_SCREEN_OFF -> visibility = GONE
+
                 Intent.ACTION_SCREEN_ON -> {
                     syncVisibilityFromPrefs()
                     refreshFromSystem()
                 }
+
                 else -> refreshFromSystem()
             }
         }

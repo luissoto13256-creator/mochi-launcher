@@ -45,6 +45,32 @@ fun ExperimentalFeaturesPreferences(
         val context = LocalContext.current
         val mochiPrefs = remember(context) { MochiPreferences.getInstance(context) }
         val neuralEnabled by mochiPrefs.neuralExpressiveEnabled.collectAsState()
+        val materialGlassEnabled by mochiPrefs.materialGlassEnabled.collectAsState()
+        val liquidNeuralEnabled by mochiPrefs.liquidNeuralEnabled.collectAsState()
+
+        PreferenceGroup(
+            modifier = Modifier,
+            heading = stringResource(R.string.mochi_section_glass),
+        ) {
+            SwitchPreference(
+                checked = materialGlassEnabled,
+                onCheckedChange = {
+                    MochiSoundManager.playPop(context)
+                    mochiPrefs.setMaterialGlassEnabled(it)
+                },
+                label = stringResource(R.string.mochi_material_glass),
+                description = stringResource(R.string.mochi_material_glass_summary),
+            )
+            SwitchPreference(
+                checked = liquidNeuralEnabled,
+                onCheckedChange = {
+                    MochiSoundManager.playPop(context)
+                    mochiPrefs.setLiquidNeuralEnabled(it)
+                },
+                label = stringResource(R.string.liquid_neural_mode_toggle),
+                description = stringResource(R.string.liquid_neural_mode_toggle_summary),
+            )
+        }
 
         PreferenceGroup(
             modifier = Modifier,

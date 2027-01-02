@@ -25,6 +25,8 @@ import android.os.PowerManager
 import android.view.View
 import android.view.WindowManager
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
@@ -32,10 +34,12 @@ import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import app.lawnchair.LawnchairApp
+import app.lawnchair.mochi.MochiPreferences
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
@@ -207,6 +211,12 @@ fun useGlassFallback(context: Context): Boolean {
 
 /** Non-Compose lookup, for Launcher3 views. */
 fun PreferenceManager.glassConfigFor(surface: GlassSurface): GlassBlurConfig? {
+    val context = LawnchairApp.instance
+    val mochiPrefs = MochiPreferences.getInstance(context)
+    val useMochiGlass = mochiPrefs.materialGlassEnabled.value || mochiPrefs.liquidNeuralEnabled.value
+    if (useMochiGlass && surface != GlassSurface.WALLPAPER) {
+        return mochiGlassConfig(context, mochiPrefs)
+    }
     if (!isGlassSupported(surface) || !glassBlurEnabled.get() || !isGlassSurfaceEnabled(surface)) return null
     return GlassBlurConfig(
         radiusDp = glassBlurRadius.get(),
@@ -220,6 +230,20 @@ fun PreferenceManager.glassConfigFor(surface: GlassSurface): GlassBlurConfig? {
 @Composable
 fun rememberGlassConfig(surface: GlassSurface): GlassBlurConfig? {
     val prefs = preferenceManager()
+    val context = LocalContext.current
+    val mochiPrefs = MochiPreferences.getInstance(context)
+    val materialGlass by mochiPrefs.materialGlassEnabled.collectAsState()
+    val liquidNeural by mochiPrefs.liquidNeuralEnabled.collectAsState()
+    val materialIntensity by mochiPrefs.materialGlassIntensity.collectAsState()
+    val liquidIntensity by mochiPrefs.liquidGlassIntensity.collectAsState()
+    if ((materialGlass || liquidNeural) && surface != GlassSurface.WALLPAPER) {
+        return mochiGlassConfig(
+            context = context,
+            materialGlass = materialGlass,
+            materialIntensity = materialIntensity,
+            liquidIntensity = liquidIntensity,
+        )
+    }
     val enabled = prefs.glassBlurEnabled.getAdapter().state.value
     val surfaceEnabled = when (surface) {
         GlassSurface.SHEETS -> prefs.glassSurfaceSheets
@@ -242,6 +266,38 @@ fun rememberGlassConfig(surface: GlassSurface): GlassBlurConfig? {
         maxOpacity = maxOpacity / 100f,
         liquidGlass = style == GLASS_STYLE_LIQUID,
         textureIntensity = if (textureOn) texture / 100f else 0f,
+    )
+}
+
+private fun mochiGlassConfig(context: Context, preferences: MochiPreferences): GlassBlurConfig = mochiGlassConfig(
+    context = context,
+    materialGlass = preferences.materialGlassEnabled.value,
+    materialIntensity = preferences.materialGlassIntensity.value,
+    liquidIntensity = preferences.liquidGlassIntensity.value,
+)
+
+private fun mochiGlassConfig(
+    context: Context,
+    materialGlass: Boolean,
+    materialIntensity: Float,
+    liquidIntensity: Float,
+): GlassBlurConfig {
+    val batterySaver = GlassPowerSave.isOn(context)
+    val intensity = if (materialGlass) materialIntensity else liquidIntensity
+    val blurAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !batterySaver
+    return GlassBlurConfig(
+        radiusDp = when {
+            !blurAvailable -> 0
+            materialGlass -> (4f + intensity * 18f).toInt().coerceIn(4, 48)
+            else -> (6f + intensity * 24f).toInt().coerceIn(4, 48)
+        },
+        maxOpacity = if (materialGlass) {
+            (0.48f + intensity * 0.28f).coerceIn(0.40f, 0.85f)
+        } else {
+            (0.12f + intensity * 0.70f).coerceIn(0.12f, 0.85f)
+        },
+        liquidGlass = blurAvailable,
+        textureIntensity = 0f,
     )
 }
 

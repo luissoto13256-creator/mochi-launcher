@@ -146,12 +146,11 @@ object MochiNativeBlur {
         return target
     }
 
-    private fun Bitmap.toMutableArgb(): Bitmap =
-        if (isMutable && config == Bitmap.Config.ARGB_8888) {
-            this
-        } else {
-            copy(Bitmap.Config.ARGB_8888, true)
-        }
+    private fun Bitmap.toMutableArgb(): Bitmap = if (isMutable && config == Bitmap.Config.ARGB_8888) {
+        this
+    } else {
+        copy(Bitmap.Config.ARGB_8888, true)
+    }
 
     private fun kotlinBoxBlur(pixels: IntArray, width: Int, height: Int, radius: Int) {
         val temp = IntArray(pixels.size)
@@ -159,11 +158,18 @@ object MochiNativeBlur {
         for (y in 0 until height) {
             val row = y * width
             for (x in 0 until width) {
-                var a = 0; var red = 0; var g = 0; var b = 0; var count = 0
+                var a = 0
+                var red = 0
+                var g = 0
+                var b = 0
+                var count = 0
                 for (dx in -r..r) {
                     val sx = (x + dx).coerceIn(0, width - 1)
                     val px = pixels[row + sx]
-                    a += Color.alpha(px); red += Color.red(px); g += Color.green(px); b += Color.blue(px)
+                    a += Color.alpha(px)
+                    red += Color.red(px)
+                    g += Color.green(px)
+                    b += Color.blue(px)
                     count++
                 }
                 temp[row + x] = Color.argb(a / count, red / count, g / count, b / count)
@@ -171,11 +177,18 @@ object MochiNativeBlur {
         }
         for (y in 0 until height) {
             for (x in 0 until width) {
-                var a = 0; var red = 0; var g = 0; var b = 0; var count = 0
+                var a = 0
+                var red = 0
+                var g = 0
+                var b = 0
+                var count = 0
                 for (dy in -r..r) {
                     val sy = (y + dy).coerceIn(0, height - 1)
                     val px = temp[sy * width + x]
-                    a += Color.alpha(px); red += Color.red(px); g += Color.green(px); b += Color.blue(px)
+                    a += Color.alpha(px)
+                    red += Color.red(px)
+                    g += Color.green(px)
+                    b += Color.blue(px)
                     count++
                 }
                 pixels[y * width + x] = Color.argb(a / count, red / count, g / count, b / count)

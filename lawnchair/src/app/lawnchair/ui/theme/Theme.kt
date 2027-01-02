@@ -56,15 +56,43 @@ fun LawnchairTheme(
 ) {
     val colorScheme = getColorScheme(darkTheme = darkTheme)
     val context = LocalContext.current
-    val (typography, dynamicShapes) = if (LocalInspectionMode.current) {
+    val mochiPrefs = if (LocalInspectionMode.current) {
+        null
+    } else {
+        remember(context) { app.lawnchair.mochi.MochiPreferences.getInstance(context) }
+    }
+    val liquidNeuralEnabled = if (mochiPrefs == null) {
+        false
+    } else {
+        val enabled by mochiPrefs.liquidNeuralEnabled.collectAsState()
+        enabled
+    }
+    val glassIntensity = if (mochiPrefs == null) {
+        app.lawnchair.mochi.MochiPreferences.DEFAULT_LIQUID_GLASS_INTENSITY
+    } else {
+        val intensity by mochiPrefs.liquidGlassIntensity.collectAsState()
+        intensity
+    }
+    val materialGlassEnabled = if (mochiPrefs == null) {
+        false
+    } else {
+        val enabled by mochiPrefs.materialGlassEnabled.collectAsState()
+        enabled
+    }
+    val materialGlassIntensity = if (mochiPrefs == null) {
+        app.lawnchair.mochi.MochiPreferences.DEFAULT_MATERIAL_GLASS_INTENSITY
+    } else {
+        val intensity by mochiPrefs.materialGlassIntensity.collectAsState()
+        intensity
+    }
+    val (typography, dynamicShapes) = if (mochiPrefs == null) {
         Typography to Shapes
     } else {
-        val mochiPrefs = remember(context) { app.lawnchair.mochi.MochiPreferences.getInstance(context) }
         val roundness by mochiPrefs.fontRoundness.collectAsState()
         val neuralEnabled by mochiPrefs.neuralExpressiveEnabled.collectAsState()
         val cornerDp by mochiPrefs.neuralContainerCornerDp.collectAsState()
-        val resolvedShapes = remember(neuralEnabled, cornerDp) {
-            if (neuralEnabled) {
+        val resolvedShapes = remember(neuralEnabled, liquidNeuralEnabled, materialGlassEnabled, cornerDp) {
+            if (neuralEnabled || liquidNeuralEnabled || materialGlassEnabled) {
                 Shapes.copy(
                     medium = androidx.compose.foundation.shape.RoundedCornerShape((cornerDp * 0.6f).dp),
                     large = androidx.compose.foundation.shape.RoundedCornerShape(cornerDp.dp),
@@ -79,10 +107,17 @@ fun LawnchairTheme(
     MaterialExpressiveTheme(
         colorScheme = colorScheme,
         typography = typography,
-        content = content,
         shapes = dynamicShapes,
         motionScheme = MotionScheme.expressive(),
-    )
+    ) {
+        LiquidNeuralTheme(
+            enabled = liquidNeuralEnabled,
+            glassIntensity = glassIntensity,
+            materialGlassEnabled = materialGlassEnabled,
+            materialGlassIntensity = materialGlassIntensity,
+            content = content,
+        )
+    }
 }
 
 @Composable
