@@ -37,9 +37,9 @@ object MochiSpringPhysics {
 
     fun animatePopScale(view: View, fromScale: Float = 0.88f, toScale: Float = 1f) {
         val preferences = MochiPreferences.getInstance(view.context)
-        if (!preferences.springPhysicsEnabled.value &&
-            !preferences.experimentalLiquidNeuralEnabled.value
-        ) {
+        val springPhysicsEnabled =
+            preferences.springPhysicsEnabled.value || preferences.experimentalLiquidNeuralEnabled.value
+        if (!springPhysicsEnabled) {
             view.scaleX = toScale
             view.scaleY = toScale
             return
@@ -58,9 +58,9 @@ object MochiSpringPhysics {
 
     fun animateOverscrollBounce(view: View, offsetPx: Float) {
         val preferences = MochiPreferences.getInstance(view.context)
-        if (!preferences.springPhysicsEnabled.value &&
-            !preferences.experimentalLiquidNeuralEnabled.value
-        ) {
+        val springPhysicsEnabled =
+            preferences.springPhysicsEnabled.value || preferences.experimentalLiquidNeuralEnabled.value
+        if (!springPhysicsEnabled) {
             view.translationY = 0f
             return
         }
