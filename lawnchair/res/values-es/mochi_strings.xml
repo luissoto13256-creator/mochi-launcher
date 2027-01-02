@@ -67,6 +67,11 @@
     <string name="mochi_neural_section_title">Neural Expressive UI (Sin IA)</string>
     <string name="mochi_neural_master_toggle">Activar Neural Expressive UI</string>
     <string name="mochi_neural_master_summary">Física orgánica determinista, gradientes Ombre, shape-morphing y Liquid Glass progresivo</string>
+    <string name="liquid_neural_mode_title">Modo Liquid Neural (Experimental)</string>
+    <string name="liquid_neural_mode_summary">Un estilo local y reversible de cristal y movimiento para el launcher. El desenfoque usa un tinte translúcido cuando no es compatible.</string>
+    <string name="liquid_neural_mode_toggle">Activar Modo Liquid Neural</string>
+    <string name="liquid_neural_mode_toggle_summary">Aplica formas expresivas, acentos Ombre del fondo de pantalla, resortes y Liquid Glass en las superficies compatibles.</string>
+    <string name="liquid_neural_glass_intensity">Intensidad de Liquid Glass</string>
     <string name="mochi_neural_configure_label">Configurar Neural Expressive</string>
     <string name="mochi_neural_configure_summary">Física, contexto Ombre, Pill UI, superficies del launcher y háptica sincronizada</string>
     <string name="mochi_neural_hero_badge_on">Motor Determinista Activo</string>

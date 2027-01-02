@@ -1,12 +1,25 @@
 package app.lawnchair.ui.preferences.destinations
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.hapticfeedback.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import app.lawnchair.animation.FolderAnimationSpeed
 import app.lawnchair.mochi.MochiPreferences
 import app.lawnchair.mochi.audio.MochiSoundManager
@@ -23,6 +36,7 @@ import app.lawnchair.ui.preferences.components.controls.WarningPreference
 import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
+import app.lawnchair.ui.preferences.components.layout.PreferenceTemplate
 import app.lawnchair.ui.preferences.navigation.NeuralExpressive
 import app.lawnchair.util.isGestureNavContractCompatible
 import com.android.launcher3.R
@@ -45,6 +59,10 @@ fun ExperimentalFeaturesPreferences(
         val context = LocalContext.current
         val mochiPrefs = remember(context) { MochiPreferences.getInstance(context) }
         val neuralEnabled by mochiPrefs.neuralExpressiveEnabled.collectAsState()
+        val liquidNeuralEnabled by mochiPrefs.experimentalLiquidNeuralEnabled.collectAsState()
+        val glassIntensity by mochiPrefs.liquidGlassIntensity.collectAsState()
+        val haptics = LocalHapticFeedback.current
+        var lastHapticStep by remember { mutableIntStateOf((glassIntensity * 20).roundToInt()) }
 
         PreferenceGroup(
             modifier = Modifier,
@@ -64,6 +82,56 @@ fun ExperimentalFeaturesPreferences(
                     label = stringResource(R.string.mochi_neural_configure_label),
                     subtitle = stringResource(R.string.mochi_neural_configure_summary),
                     onClick = { navController.navigate(NeuralExpressive) },
+                )
+            }
+        }
+
+        PreferenceGroup(
+            heading = stringResource(R.string.liquid_neural_mode_title),
+            description = stringResource(R.string.liquid_neural_mode_summary),
+        ) {
+            SwitchPreference(
+                checked = liquidNeuralEnabled,
+                onCheckedChange = {
+                    mochiPrefs.setExperimentalLiquidNeuralEnabled(it)
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    MochiSoundManager.playPop(context)
+                },
+                label = stringResource(R.string.liquid_neural_mode_toggle),
+                description = stringResource(R.string.liquid_neural_mode_toggle_summary),
+            )
+            ExpandAndShrink(visible = liquidNeuralEnabled) {
+                PreferenceTemplate(
+                    title = {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.liquid_neural_glass_intensity),
+                                fontWeight = FontWeight.Medium,
+                            )
+                            Text(
+                                text = "${(glassIntensity * 100).toInt()}%",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    },
+                    description = {
+                        Slider(
+                            value = glassIntensity,
+                            onValueChange = { value ->
+                                mochiPrefs.setLiquidGlassIntensity(value)
+                                val hapticStep = (value * 20).roundToInt()
+                                if (hapticStep != lastHapticStep) {
+                                    lastHapticStep = hapticStep
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                }
+                            },
+                            valueRange = 0f..1f,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    },
                 )
             }
         }

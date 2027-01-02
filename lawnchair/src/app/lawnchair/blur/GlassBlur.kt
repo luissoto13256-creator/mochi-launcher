@@ -25,6 +25,7 @@ import android.os.PowerManager
 import android.view.View
 import android.view.WindowManager
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
@@ -34,8 +35,10 @@ import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import app.lawnchair.LawnchairApp
+import app.lawnchair.mochi.MochiPreferences
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
@@ -207,6 +210,11 @@ fun useGlassFallback(context: Context): Boolean {
 
 /** Non-Compose lookup, for Launcher3 views. */
 fun PreferenceManager.glassConfigFor(surface: GlassSurface): GlassBlurConfig? {
+    val context = LawnchairApp.instance
+    val liquidNeural = MochiPreferences.getInstance(context).experimentalLiquidNeuralEnabled.value
+    if (liquidNeural && surface != GlassSurface.WALLPAPER) {
+        return liquidNeuralGlassConfig(context)
+    }
     if (!isGlassSupported(surface) || !glassBlurEnabled.get() || !isGlassSurfaceEnabled(surface)) return null
     return GlassBlurConfig(
         radiusDp = glassBlurRadius.get(),
@@ -220,6 +228,11 @@ fun PreferenceManager.glassConfigFor(surface: GlassSurface): GlassBlurConfig? {
 @Composable
 fun rememberGlassConfig(surface: GlassSurface): GlassBlurConfig? {
     val prefs = preferenceManager()
+    val context = LocalContext.current
+    val liquidNeural by MochiPreferences.getInstance(context).experimentalLiquidNeuralEnabled.collectAsState()
+    if (liquidNeural && surface != GlassSurface.WALLPAPER) {
+        return liquidNeuralGlassConfig(context)
+    }
     val enabled = prefs.glassBlurEnabled.getAdapter().state.value
     val surfaceEnabled = when (surface) {
         GlassSurface.SHEETS -> prefs.glassSurfaceSheets
@@ -242,6 +255,19 @@ fun rememberGlassConfig(surface: GlassSurface): GlassBlurConfig? {
         maxOpacity = maxOpacity / 100f,
         liquidGlass = style == GLASS_STYLE_LIQUID,
         textureIntensity = if (textureOn) texture / 100f else 0f,
+    )
+}
+
+private fun liquidNeuralGlassConfig(context: Context): GlassBlurConfig {
+    val preferences = MochiPreferences.getInstance(context)
+    val batterySaver = GlassPowerSave.isOn(context)
+    val intensity = preferences.liquidGlassIntensity.value
+    val blurAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !batterySaver
+    return GlassBlurConfig(
+        radiusDp = if (blurAvailable) (6f + intensity * 24f).toInt() else 0,
+        maxOpacity = 0.12f + intensity * 0.70f,
+        liquidGlass = blurAvailable,
+        textureIntensity = 0f,
     )
 }
 

@@ -56,6 +56,20 @@ fun LawnchairTheme(
 ) {
     val colorScheme = getColorScheme(darkTheme = darkTheme)
     val context = LocalContext.current
+    val liquidNeuralEnabled = if (LocalInspectionMode.current) {
+        false
+    } else {
+        val mochiPrefs = remember(context) { app.lawnchair.mochi.MochiPreferences.getInstance(context) }
+        val enabled by mochiPrefs.experimentalLiquidNeuralEnabled.collectAsState()
+        enabled
+    }
+    val glassIntensity = if (LocalInspectionMode.current) {
+        app.lawnchair.mochi.MochiPreferences.DEFAULT_LIQUID_GLASS_INTENSITY
+    } else {
+        val mochiPrefs = remember(context) { app.lawnchair.mochi.MochiPreferences.getInstance(context) }
+        val intensity by mochiPrefs.liquidGlassIntensity.collectAsState()
+        intensity
+    }
     val (typography, dynamicShapes) = if (LocalInspectionMode.current) {
         Typography to Shapes
     } else {
@@ -63,8 +77,8 @@ fun LawnchairTheme(
         val roundness by mochiPrefs.fontRoundness.collectAsState()
         val neuralEnabled by mochiPrefs.neuralExpressiveEnabled.collectAsState()
         val cornerDp by mochiPrefs.neuralContainerCornerDp.collectAsState()
-        val resolvedShapes = remember(neuralEnabled, cornerDp) {
-            if (neuralEnabled) {
+        val resolvedShapes = remember(neuralEnabled, liquidNeuralEnabled, cornerDp) {
+            if (neuralEnabled || liquidNeuralEnabled) {
                 Shapes.copy(
                     medium = androidx.compose.foundation.shape.RoundedCornerShape((cornerDp * 0.6f).dp),
                     large = androidx.compose.foundation.shape.RoundedCornerShape(cornerDp.dp),
@@ -79,10 +93,15 @@ fun LawnchairTheme(
     MaterialExpressiveTheme(
         colorScheme = colorScheme,
         typography = typography,
-        content = content,
         shapes = dynamicShapes,
         motionScheme = MotionScheme.expressive(),
-    )
+    ) {
+        LiquidNeuralTheme(
+            enabled = liquidNeuralEnabled,
+            glassIntensity = glassIntensity,
+            content = content,
+        )
+    }
 }
 
 @Composable

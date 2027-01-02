@@ -207,8 +207,10 @@ public class PreviewBackground extends DelegatedCellDrawing {
         }
         mStrokeColor = ColorTokens.FolderIconBorderColor.resolveColor(context);
         mBgColor = LawnchairUtilsKt.resolveFolderPreviewColor(context);
-        boolean mochiBlur = app.lawnchair.mochi.MochiPreferences.getInstance(context)
-                .getUniversalBlurEnabled().getValue();
+        app.lawnchair.mochi.MochiPreferences mochiPreferences =
+                app.lawnchair.mochi.MochiPreferences.getInstance(context);
+        boolean mochiBlur = mochiPreferences.getUniversalBlurEnabled().getValue()
+                || mochiPreferences.getExperimentalLiquidNeuralEnabled().getValue();
         GradientDrawable glass = mochiBlur
                 ? app.lawnchair.mochi.blur.MochiGlassRenderer.createGlassDrawable(
                         context,

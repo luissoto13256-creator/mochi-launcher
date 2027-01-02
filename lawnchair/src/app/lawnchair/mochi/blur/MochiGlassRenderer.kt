@@ -27,6 +27,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.PopupWindow
 import androidx.annotation.RequiresApi
+import java.util.WeakHashMap
 import app.lawnchair.mochi.MochiPreferences
 
 /**
@@ -39,6 +40,15 @@ object MochiGlassRenderer {
 
     const val MILK_CLOUD_70: Int = 0xB3FFF8F4.toInt()
     const val DARK_MOCHI_70: Int = 0xB3241F26.toInt()
+
+    private data class RegisteredViewStyle(
+        val isDark: Boolean,
+        val cornerRadiusDp: Float,
+        val scrollVelX: Float,
+        val scrollVelY: Float,
+    )
+
+    private val registeredViews = WeakHashMap<View, RegisteredViewStyle>()
 
     // AGSL Liquid Glass shader for Android 13+ (API 33+)
     private const val LIQUID_GLASS_AGSL = """
@@ -93,12 +103,25 @@ object MochiGlassRenderer {
     ): GradientDrawable {
         val density = context.resources.displayMetrics.density
         val prefs = MochiPreferences.getInstance(context)
-        val strokeAlpha = if (prefs.liquidGlassEnabled.value) 0xCC else 0x66
-        val strokeColor = ((strokeAlpha shl 24) or 0xFFFFFF)
+        val liquidNeural = prefs.experimentalLiquidNeuralEnabled.value
+        val intensity = prefs.liquidGlassIntensity.value
+        val alpha = if (liquidNeural) {
+            (0.12f + intensity * 0.70f).coerceIn(0.12f, 0.82f)
+        } else {
+            0.70f
+        }
+        val strokeColor = if (liquidNeural) {
+            0x33000000
+        } else {
+            val strokeAlpha = if (prefs.liquidGlassEnabled.value) 0xCC else 0x66
+            (strokeAlpha shl 24) or 0xFFFFFF
+        }
+        val baseColor = if (isDark) DARK_MOCHI_70 else MILK_CLOUD_70
+        val colorWithAlpha = (baseColor and 0x00FFFFFF) or ((alpha * 255).toInt() shl 24)
         return GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = cornerRadiusDp * density
-            setColor(if (isDark) DARK_MOCHI_70 else MILK_CLOUD_70)
+            setColor(colorWithAlpha)
             setStroke((1.2f * density).toInt().coerceAtLeast(1), strokeColor)
         }
     }
@@ -120,14 +143,20 @@ object MochiGlassRenderer {
         homeBackdrop: Boolean = false,
     ): GradientDrawable {
         val prefs = MochiPreferences.getInstance(context)
+        val liquidNeural = prefs.experimentalLiquidNeuralEnabled.value
         val base = createGlassBackground(context, isDark, cornerRadiusDp)
-        if (!prefs.universalBlurEnabled.value || !app.lawnchair.blur.isGlassBlurSupported) {
+        if ((!prefs.universalBlurEnabled.value && !liquidNeural) || !app.lawnchair.blur.isGlassBlurSupported) {
             return base
         }
+        val intensity = prefs.liquidGlassIntensity.value
         val config = app.lawnchair.blur.GlassBlurConfig(
-            radiusDp = prefs.blurRadiusDp.value.toInt().coerceIn(4, 48),
-            maxOpacity = 0.70f,
-            liquidGlass = prefs.liquidGlassEnabled.value,
+            radiusDp = if (liquidNeural) {
+                (8f + intensity * 24f).toInt().coerceIn(4, 48)
+            } else {
+                prefs.blurRadiusDp.value.toInt().coerceIn(4, 48)
+            },
+            maxOpacity = if (liquidNeural) 0.12f + intensity * 0.70f else 0.70f,
+            liquidGlass = prefs.liquidGlassEnabled.value || liquidNeural,
             textureIntensity = 0f,
         )
         return app.lawnchair.theme.blur.GlassDrawable(config, context.resources.displayMetrics.density).apply {
@@ -150,6 +179,9 @@ object MochiGlassRenderer {
         scrollVelX: Float = 0f,
         scrollVelY: Float = 0f,
     ) {
+        synchronized(registeredViews) {
+            registeredViews[view] = RegisteredViewStyle(isDark, cornerRadiusDp, scrollVelX, scrollVelY)
+        }
         val drawable = createGlassDrawable(
             context = view.context,
             isDark = isDark,
@@ -162,6 +194,25 @@ object MochiGlassRenderer {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // Never apply RenderEffect directly on container views that hold text/icons.
             view.setRenderEffect(null)
+        }
+    }
+
+    /** Recreates live view surfaces after the experimental switch or intensity changes. */
+    @JvmStatic
+    fun refreshRegisteredViews() {
+        val views = synchronized(registeredViews) {
+            registeredViews.entries.map { it.key to it.value }
+        }
+        views.forEach { (view, style) ->
+            view.post {
+                applyToView(
+                    view = view,
+                    isDark = style.isDark,
+                    cornerRadiusDp = style.cornerRadiusDp,
+                    scrollVelX = style.scrollVelX,
+                    scrollVelY = style.scrollVelY,
+                )
+            }
         }
     }
 
@@ -179,17 +230,23 @@ object MochiGlassRenderer {
         scrollVelY: Float = 0f,
     ) {
         val prefs = MochiPreferences.getInstance(backdropView.context)
+        val liquidNeural = prefs.experimentalLiquidNeuralEnabled.value
         backdropView.background = createGlassBackground(backdropView.context, isDark, cornerRadiusDp)
-        if (!prefs.universalBlurEnabled.value) {
+        if (!prefs.universalBlurEnabled.value && !liquidNeural) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 backdropView.setRenderEffect(null)
             }
             return
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val radiusPx = prefs.blurRadiusDp.value * backdropView.resources.displayMetrics.density
+            val blurRadiusDp = if (liquidNeural) {
+                8f + prefs.liquidGlassIntensity.value * 24f
+            } else {
+                prefs.blurRadiusDp.value
+            }
+            val radiusPx = blurRadiusDp * backdropView.resources.displayMetrics.density
             val blurEffect = RenderEffect.createBlurEffect(radiusPx, radiusPx, Shader.TileMode.CLAMP)
-            if (prefs.liquidGlassEnabled.value && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if ((prefs.liquidGlassEnabled.value || liquidNeural) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 val liquidEffect = createLiquidGlassEffect(backdropView, cornerRadiusDp, isDark, scrollVelX, scrollVelY)
                 if (liquidEffect != null) {
                     backdropView.setRenderEffect(RenderEffect.createChainEffect(liquidEffect, blurEffect))
@@ -205,11 +262,17 @@ object MochiGlassRenderer {
     @JvmOverloads
     fun applyToDialog(dialog: Dialog, isDark: Boolean = false) {
         val prefs = MochiPreferences.getInstance(dialog.context)
+        val liquidNeural = prefs.experimentalLiquidNeuralEnabled.value
         val window = dialog.window ?: return
         window.setBackgroundDrawable(createGlassBackground(dialog.context, isDark, 32f))
-        if (!prefs.universalBlurEnabled.value) return
+        if (!prefs.universalBlurEnabled.value && !liquidNeural) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val radiusPx = (prefs.blurRadiusDp.value * dialog.context.resources.displayMetrics.density).toInt()
+            val radiusDp = if (liquidNeural) {
+                8f + prefs.liquidGlassIntensity.value * 24f
+            } else {
+                prefs.blurRadiusDp.value
+            }
+            val radiusPx = (radiusDp * dialog.context.resources.displayMetrics.density).toInt()
             window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
             window.attributes = window.attributes.apply {
                 blurBehindRadius = radiusPx

@@ -101,6 +101,14 @@ class MochiPreferences private constructor(context: Context) {
     private val _liquidGlassEnabled = MutableStateFlow(prefs.getBoolean(KEY_LIQUID_GLASS, false))
     val liquidGlassEnabled: StateFlow<Boolean> = _liquidGlassEnabled.asStateFlow()
 
+    private val _experimentalLiquidNeuralEnabled =
+        MutableStateFlow(prefs.getBoolean(KEY_EXPERIMENTAL_LIQUID_NEURAL, false))
+    val experimentalLiquidNeuralEnabled: StateFlow<Boolean> = _experimentalLiquidNeuralEnabled.asStateFlow()
+
+    private val _liquidGlassIntensity =
+        MutableStateFlow(prefs.getFloat(KEY_LIQUID_GLASS_INTENSITY, DEFAULT_LIQUID_GLASS_INTENSITY))
+    val liquidGlassIntensity: StateFlow<Float> = _liquidGlassIntensity.asStateFlow()
+
     private val _blurRadiusDp = MutableStateFlow(prefs.getFloat(KEY_BLUR_RADIUS_DP, DEFAULT_BLUR_RADIUS_DP))
     val blurRadiusDp: StateFlow<Float> = _blurRadiusDp.asStateFlow()
 
@@ -214,6 +222,19 @@ class MochiPreferences private constructor(context: Context) {
     fun setLiquidGlassEnabled(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_LIQUID_GLASS, enabled).apply()
         _liquidGlassEnabled.value = enabled
+    }
+
+    fun setExperimentalLiquidNeuralEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_EXPERIMENTAL_LIQUID_NEURAL, enabled).apply()
+        _experimentalLiquidNeuralEnabled.value = enabled
+        app.lawnchair.mochi.blur.MochiGlassRenderer.refreshRegisteredViews()
+    }
+
+    fun setLiquidGlassIntensity(intensity: Float) {
+        val clamped = intensity.coerceIn(0f, 1f)
+        prefs.edit().putFloat(KEY_LIQUID_GLASS_INTENSITY, clamped).apply()
+        _liquidGlassIntensity.value = clamped
+        app.lawnchair.mochi.blur.MochiGlassRenderer.refreshRegisteredViews()
     }
 
     fun setBlurRadiusDp(radiusDp: Float) {
@@ -383,6 +404,8 @@ class MochiPreferences private constructor(context: Context) {
         private const val KEY_FONT_ROUNDNESS = "mochi_font_roundness"
         private const val KEY_UNIVERSAL_BLUR = "mochi_universal_blur"
         private const val KEY_LIQUID_GLASS = "mochi_liquid_glass"
+        private const val KEY_EXPERIMENTAL_LIQUID_NEURAL = "mochi_experimental_liquid_neural"
+        private const val KEY_LIQUID_GLASS_INTENSITY = "mochi_liquid_glass_intensity"
         private const val KEY_BLUR_RADIUS_DP = "mochi_blur_radius_dp"
         private const val KEY_COMPANION_ENABLED = "mochi_companion_enabled"
         private const val KEY_STICKER_MODE = "mochi_sticker_mode"
@@ -413,6 +436,7 @@ class MochiPreferences private constructor(context: Context) {
 
         const val DEFAULT_FONT_ROUNDNESS = 80
         const val DEFAULT_BLUR_RADIUS_DP = 25f
+        const val DEFAULT_LIQUID_GLASS_INTENSITY = 0.5f
         const val DEFAULT_NEURAL_CORNER_DP = 28
 
         @Volatile

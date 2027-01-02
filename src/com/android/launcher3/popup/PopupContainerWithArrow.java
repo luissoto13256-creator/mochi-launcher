@@ -466,8 +466,10 @@ public class PopupContainerWithArrow<T extends Context & ActivityContext>
         }
 
         mSystemShortcutContainer = inflateAndAdd(R.layout.system_shortcut_icons_container, this);
-        if (app.lawnchair.mochi.MochiPreferences.getInstance(getContext())
-                .getUniversalBlurEnabled().getValue()) {
+        app.lawnchair.mochi.MochiPreferences mochiPreferences =
+                app.lawnchair.mochi.MochiPreferences.getInstance(getContext());
+        if (mochiPreferences.getUniversalBlurEnabled().getValue()
+                || mochiPreferences.getExperimentalLiquidNeuralEnabled().getValue()) {
             boolean isDark = app.lawnchair.mochi.blur.MochiGlassRenderer.isDarkTheme(getContext());
             android.graphics.drawable.GradientDrawable glass = app.lawnchair.mochi.blur.MochiGlassRenderer
                     .createGlassDrawable(getContext(), isDark, 24f, true, false);

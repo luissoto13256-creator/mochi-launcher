@@ -35,6 +35,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.lawnchair.ui.theme.liquidGlassSurface
+import app.lawnchair.ui.theme.ombreText
 
 @Composable
 fun PreferenceGroup(
@@ -53,7 +55,8 @@ fun PreferenceGroup(
         Column(
             modifier = Modifier
                 .padding(horizontal = 16.dp)
-                .clip(MaterialTheme.shapes.large),
+                .clip(MaterialTheme.shapes.large)
+                .liquidGlassSurface(),
             verticalArrangement = Arrangement.spacedBy(itemSpacing),
         ) {
             content()
@@ -80,7 +83,9 @@ fun PreferenceGroupHeading(
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.semantics { this.heading() },
+                modifier = Modifier
+                    .ombreText()
+                    .semantics { this.heading() },
             )
         }
     } else {
